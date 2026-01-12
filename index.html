@@ -1,0 +1,4132 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merceologia Practice Lab</title>
+
+  <!-- Tailwind + Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .fade-in { animation: fadeIn .25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .explanation-box::-webkit-scrollbar { width: 6px; }
+    .explanation-box::-webkit-scrollbar-track { background: #eef2f7; }
+    .explanation-box::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+    .option-btn { transition: transform .08s ease, box-shadow .2s ease, border-color .2s ease; }
+    .option-btn:active { transform: scale(0.99); }
+    .kbd { border: 1px solid #e2e8f0; background: #f8fafc; padding: 2px 8px; border-radius: 8px; font-size: 12px; }
+  </style>
+
+  <script>
+    // Tailwind config (tema "Merceologia": verde/teal + accenti caldi)
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50:  "#f0fdf9",
+              100: "#ccfbf1",
+              200: "#99f6e4",
+              300: "#5eead4",
+              400: "#2dd4bf",
+              500: "#14b8a6",
+              600: "#0d9488",
+              700: "#0f766e",
+              800: "#115e59",
+              900: "#134e4a"
+            },
+            soil: {
+              50: "#fff7ed",
+              100:"#ffedd5",
+              200:"#fed7aa",
+              300:"#fdba74",
+              400:"#fb923c",
+              500:"#f97316",
+              600:"#ea580c",
+              700:"#c2410c",
+              800:"#9a3412",
+              900:"#7c2d12"
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="h-[100dvh] bg-gradient-to-b from-brand-50 via-white to-brand-50 text-slate-800 flex flex-col overflow-hidden supports-[height:100cqh]:h-[100cqh]">
+
+  <!-- HEADER -->
+  <header class="bg-white/90 backdrop-blur border-b border-slate-200 z-10">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="bg-brand-600 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">
+          <i class="fa-solid fa-leaf"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Merceologia Practice Lab</h1>
+          <p class="text-xs text-slate-500 -mt-0.5">Quiz a crocette + Domande aperte</p>
+        </div>
+      </div>
+
+      <button id="btn-home-global" onclick="app.goHome()" class="hidden text-slate-500 hover:text-brand-700">
+        <i class="fa-solid fa-house fa-lg"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- APP CONTAINER -->
+  <main id="app-container" class="flex-1 overflow-y-auto relative max-w-3xl mx-auto w-full p-4">
+
+    <!-- SCREEN: HOME -->
+    <section id="screen-home" class="fade-in space-y-6 py-4">
+      <div class="text-center">
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Benvenuto</h2>
+        <p class="text-slate-500">Scegli la modalità e poi l’ordine delle domande.</p>
+      </div>
+
+      <div class="grid gap-4">
+        <button onclick="app.selectMode('mc')" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-brand-400 hover:shadow-md transition-all text-left flex items-center justify-between group">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-lg text-slate-800 group-hover:text-brand-700">Quiz a crocette</h3>
+              <p class="text-sm text-slate-500 mt-1">Rispondi → feedback immediato + spiegazione → resoconto finale</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-brand-500"></i>
+        </button>
+
+        <button onclick="app.selectMode('oe')" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-soil-300 hover:shadow-md transition-all text-left flex items-center justify-between group">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-soil-100 text-soil-800 flex items-center justify-center">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-lg text-slate-800 group-hover:text-soil-700">Domande aperte</h3>
+              <p class="text-sm text-slate-500 mt-1">Scrivi la tua risposta → mostra soluzione → confronto (senza punteggio)</p>
+              
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-soil-500"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN: OPTIONS -->
+    <section id="screen-options" class="hidden fade-in h-full flex flex-col justify-center">
+      <div class="bg-white p-8 rounded-3xl shadow-lg border border-slate-200 text-center max-w-md mx-auto w-full">
+        <div class="mb-6">
+          <span id="options-badge" class="bg-brand-100 text-brand-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wide">
+            Configurazione
+          </span>
+        </div>
+
+        <h2 id="options-title" class="text-2xl font-extrabold mb-2">Ordine domande</h2>
+        <p id="options-subtitle" class="text-slate-500 mb-8">Come preferisci affrontare l’esercitazione?</p>
+
+        <div class="space-y-3">
+          <button onclick="app.startSession('sequential')" class="w-full py-4 px-6 bg-slate-50 border border-slate-200 rounded-2xl hover:bg-brand-50 hover:border-brand-300 hover:text-brand-800 font-bold transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-arrow-down-1-9"></i> Ordine sequenziale
+          </button>
+          <button onclick="app.startSession('random')" class="w-full py-4 px-6 bg-slate-50 border border-slate-200 rounded-2xl hover:bg-brand-50 hover:border-brand-300 hover:text-brand-800 font-bold transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-shuffle"></i> Ordine casuale
+          </button>
+        </div>
+
+        <button onclick="app.goHome()" class="mt-6 text-slate-400 hover:text-slate-600 text-sm font-semibold">Annulla</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: SESSION (MC + OE) -->
+    <section id="screen-session" class="hidden h-full flex flex-col">
+
+      <!-- Progress -->
+      <div class="w-full bg-slate-200 rounded-full h-2 mb-6 overflow-hidden">
+        <div id="progress-bar" class="bg-brand-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Card -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 mb-4 flex-1 flex flex-col overflow-y-auto">
+        <div class="flex justify-between items-start mb-4 gap-3">
+          <span id="counter" class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Domanda 1/0</span>
+          <span id="mode-badge" class="bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-lg font-bold">—</span>
+        </div>
+
+        <!-- Prompt -->
+        <h3 id="prompt" class="text-xl font-extrabold text-slate-900 mb-6 leading-relaxed">
+          —
+        </h3>
+
+        <!-- MC: Options -->
+        <div id="mc-options" class="space-y-3 mb-6 hidden"></div>
+
+        <!-- OE: Textarea -->
+        <div id="oe-area" class="hidden space-y-3 mb-6">
+          <label class="text-sm font-bold text-slate-700">La tua risposta (libera)</label>
+          <textarea id="oe-input" rows="3" class="w-full rounded-2xl border border-slate-200 p-4 focus:outline-none focus:ring-2 focus:ring-soil-300 focus:border-soil-300 md:rows-5" placeholder="Scrivi qui..."></textarea>
+        </div>
+
+        <!-- Feedback / Explanation -->
+        <div id="feedback-box" class="hidden mt-2 rounded-2xl border p-4">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="w-9 h-9 rounded-xl flex items-center justify-center text-white">
+              <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <div class="min-w-0">
+              <p id="feedback-title" class="font-extrabold text-sm mb-1">—</p>
+              <p id="feedback-text" class="text-sm leading-relaxed text-slate-700"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explanation (scrollable if long) -->
+        <div id="explanation-box" class="hidden mt-4 bg-brand-50 border border-brand-200 p-4 rounded-2xl explanation-box">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-brand-700 mt-1"></i>
+            <div class="min-w-0">
+              <p class="font-extrabold text-brand-900 text-sm mb-1">Spiegazione</p>
+              <p id="explanation-text" class="text-sm text-brand-900 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- For OE: model answer -->
+        <div id="model-answer-box" class="hidden mt-4 bg-soil-50 border border-soil-200 p-4 rounded-2xl explanation-box">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-check text-soil-700 mt-1"></i>
+            <div class="min-w-0">
+              <p class="font-extrabold text-soil-900 text-sm mb-1">Risposta corretta (per fare confronto)</p>
+              <p id="model-answer-text" class="text-sm text-soil-900 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer controls -->
+      <div class="bg-white -mx-4 -mb-4 p-4 pb-6 sm:pb-4 border-t border-slate-200 flex justify-between items-center sticky bottom-0 z-20 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+        <button onclick="app.endSession()" class="text-slate-500 hover:text-red-600 font-semibold text-sm px-4 py-2">
+          Termina
+        </button>
+		
+		<div class="flex gap-2">
+          <button id="btn-check" onclick="app.verifyOE()" class="hidden bg-soil-100 text-soil-800 hover:bg-soil-200 px-4 py-3 rounded-2xl font-bold transition-all flex items-center gap-2">
+            <i class="fa-solid fa-eye"></i> Verifica
+          </button>
+
+			<button id="btn-action" onclick="app.primaryAction()" class="bg-slate-900 text-white hover:bg-slate-800 px-6 py-3 rounded-2xl font-extrabold shadow-lg shadow-slate-200 transition-all flex items-center gap-2">
+			  <span id="btn-action-text">Salta</span> <i class="fa-solid fa-arrow-right"></i>
+			</button>
+		</div>
+      </div>
+    </section>
+
+    <!-- SCREEN: RESULTS -->
+    <section id="screen-results" class="hidden fade-in text-center pb-8">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 mb-6 mt-4">
+        <div id="score-icon" class="w-20 h-20 bg-brand-100 text-brand-700 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+
+        <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Risultati (Quiz a crocette)</h2>
+
+        <div class="flex justify-center items-end gap-1 mb-6">
+          <span id="final-score" class="text-4xl sm:text-5xl font-black text-brand-700">0</span>
+          <span class="text-xl text-slate-400 font-semibold mb-1">/ <span id="total-questions">0</span></span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 border-t border-slate-100 pt-6">
+          <div>
+            <p class="text-xs text-slate-400 uppercase font-extrabold tracking-wider">Corrette</p>
+            <p id="res-correct" class="text-xl font-black text-emerald-600">0</p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 uppercase font-extrabold tracking-wider">Errate</p>
+            <p id="res-wrong" class="text-xl font-black text-rose-500">0</p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 uppercase font-extrabold tracking-wider">Saltate</p>
+            <p id="res-skipped" class="text-xl font-black text-slate-700">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Review -->
+      <div id="smart-review" class="text-left bg-white rounded-3xl shadow-sm border border-slate-200 p-6 mb-6 hidden">
+        <h3 class="font-extrabold text-slate-900 flex items-center gap-2 mb-3">
+          <i class="fa-solid fa-glasses text-brand-600"></i> Smart Review (errate)
+        </h3>
+        <p class="text-sm text-slate-500 mb-4">Ripassa le domande sbagliate: puoi rilanciare un mini-quiz solo su queste.</p>
+        <div id="smart-review-list" class="space-y-2"></div>
+
+        <button onclick="app.retakeWrong()" class="mt-4 w-full py-3 px-5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-right"></i> Rifai solo le errate
+        </button>
+      </div>
+
+      <div class="grid gap-3">
+        <button onclick="app.goHome()" class="w-full py-4 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-extrabold">
+          Torna alla Home
+        </button>
+        <button onclick="app.restartSameMode()" class="w-full py-4 px-6 bg-white border border-slate-200 hover:border-brand-300 rounded-2xl font-extrabold text-slate-900">
+          Rifai il quiz (stessa modalità/ordine)
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN: OE DONE -->
+    <section id="screen-oe-done" class="hidden fade-in text-center pb-8">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 mb-6 mt-4">
+        <div class="w-20 h-20 bg-soil-100 text-soil-700 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+          <i class="fa-solid fa-pen"></i>
+        </div>
+        <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Completato</h2>
+        <p id="oe-done-text" class="text-slate-600">—</p>
+      </div>
+
+      <div class="grid gap-3">
+        <button onclick="app.goHome()" class="w-full py-4 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-extrabold">
+          Torna alla Home
+        </button>
+        <button onclick="app.restartSameMode()" class="w-full py-4 px-6 bg-white border border-slate-200 hover:border-soil-300 rounded-2xl font-extrabold text-slate-900">
+          Rifai domande aperte (stessa modalità/ordine)
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /******************************************************************
+     * 1) INCOLLA QUI IL TUO DATABASE (poi)
+     ******************************************************************/
+
+    // === QUIZ A CROCETTE ===
+    // Struttura attesa per ogni domanda:
+    // {
+    //   id: "MC001",
+    //   question: "Testo domanda...",
+    //   options: ["A ...", "B ...", "C ...", "D ..."],
+    //   answerIndex: 2, // (0-based)
+    //   explanation: "Spiegazione della risposta corretta...",
+    //   tag: "Etichettatura" // opzionale
+    // }
+    const QUESTION_BANK_MC = [
+  {
+    id: "MC001",
+    question: "I carboidrati da un punto di vista nutrizionale, sono:",
+    options: [
+      "A. Superflui",
+      "B. Necessari",
+      "C. Indispensabili o essenziali",
+      "D. Sostituibili dai grassi",
+      "E. Tutte le risposte sono esatte"
+    ],
+    answerIndex: 1,
+    explanation: "I carboidrati sono la fonte principale e preferenziale di energia (soprattutto per cervello e globuli rossi). Pur potendo produrre glucosio, sono considerati “necessari” per un metabolismo ottimale e non “essenziali” in senso stretto."
+  },
+  {
+    id: "MC002",
+    question: "Il livello di assunzione giornaliera ottimale dei glucidi è:",
+    options: [
+      "A. 1 g per kg di peso corporeo ideale",
+      "B. 2 g per kg di peso corporeo ideale",
+      "C. 4 g per kg di peso corporeo ideale",
+      "D. 6 g per kg di peso corporeo ideale",
+      "E. 8 g per kg di peso corporeo ideale"
+    ],
+    answerIndex: 2,
+    explanation: "Per un adulto con attività moderata, il fabbisogno glucidico è circa 45–60% delle calorie totali, pari approssimativamente a 4–5 g/kg. 1 g/kg è tipico di regimi chetogenici; 8 g/kg è tipico di endurance."
+  },
+  {
+    id: "MC003",
+    question: "Indicare la funzione principale dei Sali minerali:",
+    options: [
+      "A. Strutturale e regolatrice",
+      "B. Strutturale e protettiva",
+      "C. Energetica e strutturale",
+      "D. Energetica e plastica",
+      "E. Regolatrice e di trasporto"
+    ],
+    answerIndex: 0,
+    explanation: "I sali minerali non forniscono energia (0 kcal). Hanno funzione strutturale/plastica (es. calcio nelle ossa) e regolatrice (es. equilibrio idrosalino, trasmissione nervosa)."
+  },
+  {
+    id: "MC004",
+    question: "Quali delle seguenti affermazioni è esatta?",
+    options: [
+      "A. L’amido viene assorbito dall’intestino dopo essere stato scisso in fibra",
+      "B. L’amido viene assorbito dall’intestino dopo essere stato completamente scisso in glucosio",
+      "C. L’amido viene assorbito dall’intestino dopo essere stato coniugato con le proteine",
+      "D. L’amido viene assorbito come tale dall’intestino",
+      "E. L’amido, come la cellulosa non viene assorbito dall’intestino"
+    ],
+    answerIndex: 1,
+    explanation: "L’amido è un polisaccaride: per essere assorbito deve essere idrolizzato dagli enzimi fino a monosaccaridi, principalmente glucosio."
+  },
+  {
+    id: "MC005",
+    question: "Quali tra le seguenti affermazioni è corretta? (Ambito: Gestione della Produzione/Layout)",
+    options: [
+      "A. Tra gli obiettivi di una scelta di layout vi è la minimizzazione dell’utilizzo di impianti e macchine",
+      "B. Tra gli obiettivi di una scelta di layout vi è la massimizzazione di giacenze semilavorati e prodotti",
+      "C. Tra gli obiettivi della scelta del layout vi è la massimizzazione della produttività del sistema"
+    ],
+    answerIndex: 2,
+    explanation: "Un layout efficiente mira a ridurre sprechi e tempi, minimizzare giacenze e aumentare la produttività complessiva del sistema."
+  },
+  {
+    id: "MC006",
+    question: "Perché i grassi sono indispensabili all’organismo?",
+    options: [
+      "A. Perché forniscono energia",
+      "B. Perché forniscono vitamine",
+      "C. Perché accelerano la sazietà",
+      "D. Perché forniscono acidi grassi essenziali",
+      "E. Perché conferiscono appetibilità ai cibi"
+    ],
+    answerIndex: 3,
+    explanation: "In nutrizione “indispensabile” riguarda sostanze che il corpo non sa produrre: i grassi apportano acidi grassi essenziali (Omega-3 e Omega-6)."
+  },
+  {
+    id: "MC007",
+    question: "Il livello di assunzione giornaliera ottimale di lipidi è:",
+    options: [
+      "A. 3 g per kg di peso corporeo ideale",
+      "B. 0,2-0,5 g per kg di peso corporeo ideale",
+      "C. 0,5-1 g per kg di peso corporeo ideale",
+      "D. 2 g per kg di peso corporeo ideale",
+      "E. 7 g per kg di peso corporeo ideale"
+    ],
+    answerIndex: 2,
+    explanation: "0,5–1 g/kg corrisponde indicativamente al 25–30% delle calorie totali per un soggetto normopeso; 1 g/kg è spesso il riferimento pratico di mantenimento."
+  },
+  {
+    id: "MC008",
+    question: "La completa ossidazione di un trigliceride produce circa:",
+    options: [
+      "A. 1 kcal/g",
+      "B. 3 kcal/g",
+      "C. 5 kcal/g",
+      "D. 7 kcal/g",
+      "E. 9 kcal/g"
+    ],
+    answerIndex: 4,
+    explanation: "Il valore energetico standard dei lipidi è circa 9 kcal/g."
+  },
+  {
+    id: "MC009",
+    question: "Che cosa si intende per gradazione alcolica?",
+    options: [
+      "A. Il contenuto in alcol metilico di una bevanda",
+      "B. Il quantitativo di zucchero che si è trasformato in etanolo",
+      "C. La percentuale in volume di etanolo contenuto in una bevanda",
+      "D. La percentuale in peso di etanolo contenuto nella bevanda",
+      "E. La quantità di alicoli naturale più quello aggiunto dall’enologo"
+    ],
+    answerIndex: 2,
+    explanation: "Il titolo alcolometrico volumico indica i ml di alcol puro presenti in 100 ml di bevanda (% vol)."
+  },
+  {
+    id: "MC010",
+    question: "Quante kcal apporta l’assunzione di un bicchiere (125ml) di bevanda alcolica al 12% di grado alcolico?",
+    options: [
+      "A. 84,13",
+      "B. 90,16",
+      "C. 102,32",
+      "D. 110,75"
+    ],
+    answerIndex: 0,
+    explanation: "125 ml × 0,12 = 15 ml etanolo; 15 × 0,8 ≈ 12 g; 12 g × 7 kcal/g ≈ 84 kcal."
+  },
+  {
+    id: "MC011",
+    question: "Quale nutriente subisce l’interferenza metabolica da parte dell’alcol ingerito in eccesso? (è ammessa più di una risposta)",
+    options: [
+      "A. Grassi",
+      "B. Proteine",
+      "C. Carboidrati",
+      "D. Vitamine",
+      "E. Sali minerali"
+    ],
+    answerIndex: 3,
+    explanation: "L’alcol favorisce carenze vitaminiche (soprattutto gruppo B) per malassorbimento e alterazioni metaboliche. Interferisce anche con metabolismo di grassi e carboidrati, ma nei test la risposta attesa è “Vitamine”."
+  },
+  {
+    id: "MC012",
+    question: "Di quanto differisce il picco alcolemico dopo l’ingestione di 2 bicchieri e mezzo di vino, rispettivamente a pasto e a digiuno?",
+    options: [
+      "A. 10% in più a digiuno",
+      "B. 20% in più a digiuno",
+      "C. 30% in meno a pasto",
+      "D. 40% in meno a pasto"
+    ],
+    answerIndex: 2,
+    explanation: "Il cibo rallenta lo svuotamento gastrico e l’assorbimento dell’alcol, riducendo il picco ematico in media di circa 30–40% rispetto al digiuno."
+  },
+  {
+    id: "MC013",
+    question: "Qual è l’apporto calorico medio delle vitamine idrosolubili?",
+    options: [
+      "A. 0 kcal/g",
+      "B. 4,5 kcal/g",
+      "C. 10 kcal/g",
+      "D. 9,1 kcal/g",
+      "E. 15 kcal/g"
+    ],
+    answerIndex: 0,
+    explanation: "Le vitamine sono micronutrienti acalorici: non apportano energia, ma regolano reazioni metaboliche."
+  },
+  {
+    id: "MC014",
+    question: "Esiste un alimento “completo”, cioè che contiene tutti i nutrienti?",
+    options: [
+      "A. Sì, è il latte",
+      "B. Sì, è la carne rossa",
+      "C. Sì, sono i vegetali (ortaggi e frutta)",
+      "D. No, nessun alimento è completo"
+    ],
+    answerIndex: 3,
+    explanation: "Nessun alimento contiene tutti i nutrienti nelle quantità necessarie (es. il latte è carente di ferro e fibra), anche se alcuni hanno profilo molto buono."
+  },
+  {
+    id: "MC015",
+    question: "Considerando un soggetto adulto di 70 kg... la completa ossidazione di questi nutrienti quanti ml di acqua produce?\n\n(Dati: Carboidrati 0,6g H2O/g; Protidi 0,4g H2O/g; Lipidi 1,07g H2O/g. Dieta 2400 kcal: 12% P, 58% C, 30% L)",
+    options: [
+      "A. 116,8 ml",
+      "B. 257,3 ml",
+      "C. 323,2 ml",
+      "D. 460,4 ml"
+    ],
+    answerIndex: 2,
+    explanation: "Proteine: 2400×12% = 288 kcal → 72 g → 72×0,4 = 28,8 ml. Carboidrati: 2400×58% = 1392 kcal → 348 g → 348×0,6 = 208,8 ml. Lipidi: 2400×30% = 720 kcal → 80 g → 80×1,07 = 85,6 ml. Totale = 323,2 ml."
+  },
+  {
+    id: "MC016",
+    question: "Nell’etichettatura dei prodotti biologici cosa si deve evidenziare?",
+    options: [
+      "A. La provenienza da agricoltura bio in % e gli ingredienti contenuti",
+      "B. La provenienza da agricoltura bio e quantitativo di residui chimici",
+      "C. Il tipo di concime impiegato e il quantitativo di residuo chimico",
+      "D. L’indicazione dei soli ingredienti oltre al prodotto bio",
+      "E. Le risposte A e B sono corrette"
+    ],
+    answerIndex: 3,
+    explanation: "La normativa UE richiede indicazioni specifiche (es. elenco ingredienti e informazioni di controllo/origine). Tra le opzioni, quella coerente con l’impostazione richiesta è l’indicazione degli ingredienti in etichetta."
+  },
+  {
+    id: "MC017",
+    question: "Cos’è il tasso di abburattamento delle farine o di analoghi prodotti integrali?",
+    options: [
+      "A. La quantità in kg di farina residua dalla macinazione di 100 kg di grano",
+      "B. La quantità in kg di farina prodotta dalla macinazione di 100 kg di grano",
+      "C. La quantità in kg di farina riaggregata per l’ottenimento del prodotto integrale",
+      "D. Tutte le risposte sono corrette",
+      "E. Nessuna delle risposte è corretta"
+    ],
+    answerIndex: 1,
+    explanation: "È la resa di macinazione: kg di farina ottenuti da 100 kg di grano. Più è alto, più la farina è “integrale”; più è basso, più è raffinata."
+  },
+  {
+    id: "MC018",
+    question: "L’indicazione nutrizionale è:",
+    options: [
+      "A. Un’informazione obbligatoria per tutti i prodotti alimentari in commercio",
+      "B. Un’informazione facoltativa per tutti i prodotti alimentari in commercio",
+      "C. Un dato riportato esclusivamente all’interno delle confezioni dei prodotti alimentari",
+      "D. Un’indicazione circa l’aggiunta specifica di vitamine o di Sali minerali ad un prodotto alimentare",
+      "E. Un’indicazione che afferma, più o meno esplicitamente, che il prodotto alimentare possiede proprietà benefiche legate al valore energetico e/o al contenuto nutrizionale"
+    ],
+    answerIndex: 4,
+    explanation: "Qui “indicazione nutrizionale” è intesa come claim nutrizionale: un’affermazione sulle proprietà legate a energia e/o nutrienti (es. “a basso contenuto di grassi”)."
+  },
+  {
+    id: "MC019",
+    question: "I prodotti alimentari che riportano la dicitura light vengono accomunati (secondo la disciplina dell’Unione Europea):",
+    options: [
+      "A. Ai prodotti arricchiti",
+      "B. Ai prodotti dietetici",
+      "C. Ai prodotti a “basso contenuto di” calorie, nutrienti, sali",
+      "D. Ai prodotti a “ridotto contenuto di” calorie, nutrienti, Sali",
+      "E. Altro"
+    ],
+    answerIndex: 3,
+    explanation: "“Light/Leggero” rientra nei claims comparativi: richiede una riduzione significativa (tipicamente almeno 30%) rispetto a un prodotto di riferimento."
+  },
+  {
+    id: "MC020",
+    question: "Qual è la caratteristica degli alimenti light? Cosa sono i prodotti Light?",
+    options: [
+      "A. Hanno un potere calorico ridotto rispetto ai prodotti tradizionali",
+      "B. Sono prodotti dietetici specifici per patologie",
+      "C. Sono prodotti ottenuti solo con processi chimici",
+      "D. Possono essere consumati senza limiti"
+    ],
+    answerIndex: 0,
+    explanation: "La caratteristica definente è la riduzione del valore energetico e/o di specifici nutrienti rispetto ai prodotti tradizionali."
+  },
+  {
+    id: "MC021",
+    question: "Qual è la caratteristica degli alimenti light? (Seconda formulazione)",
+    options: [
+      "A. Pesano di meno e costano di più",
+      "B. Hanno un potere calorico ridotto rispetto ai prodotti tradizionali",
+      "C. Sono alimenti non raffinati e quindi meno digeribili",
+      "D. Sono realizzati con l’aggiunta di edulcoranti artificiali e acqua",
+      "E. Sono realizzati con l’aggiunta di vitamine e sali minerali"
+    ],
+    answerIndex: 1,
+    explanation: "La definizione normativa si basa sulla riduzione calorica/nutrizionale; eventuali ingredienti (es. edulcoranti) non sono il criterio definente."
+  },
+  {
+    id: "MC022",
+    question: "Cosa sono gli alimenti funzionali?",
+    options: [
+      "A. Un alimento con una maggiore capacità nutrizionale",
+      "B. Un alimento che apporta un beneficio ad alcune funzioni dell’organismo",
+      "C. Un alimento che aumenta le capacità di difesa biologica, previene le malattie e contrasta l’invecchiamento",
+      "D. Un alimento con funzione di integratore",
+      "E. Le risposte B e C sono corrette"
+    ],
+    answerIndex: 4,
+    explanation: "Gli alimenti funzionali hanno effetti benefici su una o più funzioni dell’organismo oltre alla nutrizione di base, migliorando salute o riducendo il rischio di malattie."
+  },
+  {
+    id: "MC023",
+    question: "Qual è la caratteristica degli alimenti funzionali? (Seconda formulazione)",
+    options: [
+      "A. Essere ipocalorici",
+      "B. Essere iperproteici",
+      "C. Promuovere effetti fisiologici potenzialmente favorevoli per la salute",
+      "D. Essere venduti in farmacia"
+    ],
+    answerIndex: 2,
+    explanation: "La caratteristica chiave è promuovere effetti fisiologici favorevoli per la salute, oltre all’apporto nutrizionale di base."
+  },
+  {
+    id: "MC024",
+    question: "Quali sono le caratteristiche dei prodotti dietetici?",
+    options: [
+      "A. Sono regolati da un decreto legge, rispondono all’esigenza di diete speciali e devono essere autorizzati a livello ministeriale",
+      "B. Riducono l’apporto di chilocalorie e sono destinati a chi è sovrappeso",
+      "C. Riducono l’apporto di grassi e devono dichiarare in etichettatura la percentuale degli stessi contenuta",
+      "D. Sostituiscono il pasto ordinario purché contengano tutti i principi nutrizionali",
+      "E. Sono disciplinati dal legislatore e possono essere venduti solo in farmacia"
+    ],
+    answerIndex: 0,
+    explanation: "“Dietetico” (oggi concetto evoluto in categorie specifiche) indica prodotti per esigenze nutrizionali particolari, soggetti a disciplina e procedure dedicate, non semplici prodotti “light”."
+  },
+  {
+    id: "MC025",
+    question: "Qual è la funzione principale dei lipidi?",
+    options: [
+      "A. Energetica",
+      "B. Plastica e strutturale",
+      "C. Energetica di riserva",
+      "D. Di trasporto delle vitamine",
+      "E. Regolatrice e protettiva"
+    ],
+    answerIndex: 2,
+    explanation: "La funzione principale, in termini quantitativi, è la riserva energetica ad alta densità (tessuto adiposo); altre funzioni (membrane, trasporto vitamine) sono importanti ma non “principali”."
+  },
+  {
+    id: "MC026",
+    question: "Cosa studia la nutrizione?",
+    options: [
+      "A. La fonte dei nutrienti degli alimenti",
+      "B. La qualità e la sicurezza degli alimenti",
+      "C. I bisogni e gli effetti dell'ingestione degli alimenti",
+      "D. Il processo produttivo degli alimenti",
+      "E. La comunicazione e l'etichettatura degli alimenti"
+    ],
+    answerIndex: 2,
+    explanation: "La nutrizione studia bisogni e effetti dell’ingestione: utilizzo biologico del cibo, fabbisogni e metabolismo."
+  },
+  {
+    id: "MC027",
+    question: "Nella composizione delle proteine i 20 amminoacidi devono essere:",
+    options: [
+      "A. Tutti presenti",
+      "B. Presenti almeno in misura pari alla metà",
+      "C. Presenti almeno in misura pari all'80%",
+      "D. Non è rilevante il numero di amminoacidi presenti",
+      "E. Tutte le risposte sono corrette"
+    ],
+    answerIndex: 3,
+    explanation: "Una proteina è una catena con sequenza specifica: non deve contenere necessariamente tutti e 20 i tipi di amminoacidi per essere definita proteina."
+  },
+  {
+    id: "MC028",
+    question: "L'assunzione di alcol in quantità superiore a quelle raccomandate comporta:",
+    options: [
+      "A. L'eliminazione attraverso il processo digestivo",
+      "B. L'eliminazione per sudorazione",
+      "C. L'utilizzo a fini energetici",
+      "D. L'utilizzo a scopi plastici",
+      "E. L'accumulo di masse adipose"
+    ],
+    answerIndex: 4,
+    explanation: "L’etanolo viene ossidato prioritariamente e non si immagazzina: ciò “risparmia” i grassi che tendono a depositarsi; inoltre favorisce lipogenesi epatica."
+  },
+  {
+    id: "MC029",
+    question: "In quale piramide alimentare è stata introdotta l'attività fisica?",
+    options: [
+      "A. Nella piramide alimentare del 1992",
+      "B. Nella piramide alimentare mediterranea",
+      "C. Nella piramide settimanale dello stile di vita italiano",
+      "D. Nel my plate americano",
+      "E. Nella food wheel degli anni 80"
+    ],
+    answerIndex: 1,
+    explanation: "Nella piramide mediterranea moderna l’attività fisica è posta alla base come componente essenziale dello stile di vita."
+  },
+  {
+    id: "MC030",
+    question: "Il picco alcolemico in concomitanza con l'ingestione degli alimenti si raggiunge:",
+    options: [
+      "A. Dopo 20-35 min",
+      "B. Dopo 30-45 min (picco alcolemico a DIGIUNO)",
+      "C. Dopo 60-90 min",
+      "D. Prima dei 60 min",
+      "E. Dopo 90 min"
+    ],
+    answerIndex: 2,
+    explanation: "Il cibo rallenta lo svuotamento gastrico e il passaggio nell’intestino tenue, ritardando il picco a circa 60–90 minuti; a digiuno è più rapido (30–45 min)."
+  },
+  {
+    id: "MC031",
+    question: "Cosa sono le caratteristiche di un prodotto alimentare definite “SEARCH”?",
+    options: [
+      "A. Quelle che sono acquisibili e verificabili solo dopo il consumo",
+      "B. Quelle verificabili prima dell’atto di acquisto (es. prezzo, colore, aspetto)",
+      "C. Quelle che non possono essere verificate nemmeno dopo l'uso (es. biologico)",
+      "D. Quelle legate esclusivamente al packaging",
+      "E. Nessuna delle precedenti"
+    ],
+    answerIndex: 1,
+    explanation: "Le caratteristiche “Search” sono verificabili prima dell’acquisto (es. prezzo, aspetto). Si distinguono da “Experience” (dopo consumo) e “Credence” (non verificabili direttamente)."
+  },
+  {
+    id: "MC032",
+    question: "Cosa troviamo in cima alla piramide alimentare (USDA 1992)?",
+    options: [
+      "A. Frutta e verdura",
+      "B. Carni rosse e legumi",
+      "C. Latte, yogurt e derivati",
+      "D. Grassi, oli e dolci",
+      "E. Uova e frutta secca"
+    ],
+    answerIndex: 3,
+    explanation: "Nella piramide USDA 1992 al vertice ci sono gli alimenti da consumare con moderazione: grassi, oli e dolci."
+  },
+  {
+    id: "MC033",
+    question: "Cosa c’è alla base della prima piramide alimentare (USDA 1992)?",
+    options: [
+      "A. Frutta e verdura",
+      "B. Pane, cereali, riso e pasta",
+      "C. Acqua e attività fisica",
+      "D. Latte e derivati",
+      "E. Carni bianche"
+    ],
+    answerIndex: 1,
+    explanation: "La base della piramide USDA 1992 raccomanda il maggior consumo di cereali e derivati (pane, cereali, riso, pasta)."
+  },
+  {
+    id: "MC034",
+    question: "Quali sono i compiti dell'EFSA (Autorità Europea per la Sicurezza Alimentare)?",
+    options: [
+      "A. L'EFSA ha il compito di fornire consulenze scientifiche e verificare le argomentazioni fornite dai richiedenti per giustificare le indicazioni nutrizionali",
+      "B. L'EFSA ha il compito di controllare i prodotti alimentari nel momento in cui vengono messi in commercio e certificarne la qualità",
+      "C. L'EFSA ha il compito di controllare il packaging dei prodotti alimentari",
+      "D. L'EFSA ha il compito di fornire consulenza gratuita alle piccole e medie imprese in campo alimentare",
+      "E. L'EFSA ha il compito di proteggere i marchi registrati in Italia"
+    ],
+    answerIndex: 0,
+    explanation: "L’EFSA fornisce pareri scientifici indipendenti a supporto delle decisioni UE e valuta la base scientifica, ad esempio per indicazioni/claims. Non svolge controlli diretti sul mercato."
+  },
+  {
+    id: "MC035",
+    question: "Quali funzioni assolvono in via principale le vitamine?",
+    options: [
+      "A. Regolatrice e protettiva",
+      "B. Regolatrice e strutturale",
+      "C. Protettiva ed energetica",
+      "D. Protettiva e plastica",
+      "E. Regolatrice e di trasporto"
+    ],
+    answerIndex: 0,
+    explanation: "Le vitamine sono bioregolatori (spesso coenzimi) e svolgono funzioni protettive (es. antiossidanti). Non apportano energia (0 kcal)."
+  },
+  {
+    id: "MC036",
+    question: "La pastorizzazione ha un effetto:",
+    options: [
+      "A. Battericida",
+      "B. Batteriostatico",
+      "C. Neutro",
+      "D. Battericida e batteriostatico insieme",
+      "E. Nessuna risposta è corretta"
+    ],
+    answerIndex: 0,
+    explanation: "La pastorizzazione è un trattamento termico che elimina microrganismi patogeni (effetto battericida), a differenza della refrigerazione che è batteriostatica."
+  },
+  {
+    id: "MC037",
+    question: "Qual è la funzione principale dei glucidi:",
+    options: [
+      "A. Energetica",
+      "B. Plastica e strutturale",
+      "C. Energetica di riserva",
+      "D. Di trasporto",
+      "E. Protettiva e regolatrice"
+    ],
+    answerIndex: 0,
+    explanation: "I glucidi forniscono energia di pronto utilizzo (4 kcal/g). La riserva (glicogeno) è secondaria rispetto a quella dei lipidi."
+  },
+  {
+    id: "MC038",
+    question: "Le radiazioni ionizzanti (irraggiamento) hanno un effetto:",
+    options: [
+      "A. Battericida",
+      "B. Batteriostatico",
+      "C. Neutro",
+      "D. Battericida e batteriostatico insieme",
+      "E. Tutte le risposte sono corrette"
+    ],
+    answerIndex: 0,
+    explanation: "L’irraggiamento danneggia il DNA dei microrganismi, riducendone o eliminandone la vitalità (effetto battericida)."
+  },
+  {
+    id: "MC039",
+    question: "Indica tra i seguenti metodi quali sono utilizzati nel processo di liofilizzazione:",
+    options: [
+      "A. Refrigerazione e concentrazione",
+      "B. Surgelazione e sublimazione",
+      "C. Sublimazione e affumicamento",
+      "D. Disidratazione e congelamento",
+      "E. Surgelazione e concentrazione"
+    ],
+    answerIndex: 1,
+    explanation: "La liofilizzazione prevede congelamento rapido (surgelazione) e successiva rimozione dell’acqua per sublimazione sotto vuoto."
+  },
+  {
+    id: "MC040",
+    question: "Quante kcal apporta l'assunzione di un bicchiere (110 ml) di bevanda alcolica al 15% di grado alcolico?",
+    options: [
+      "A. 84,13",
+      "B. 90,1",
+      "C. 92,55",
+      "D. 102,32",
+      "E. 110,75"
+    ],
+    answerIndex: 2,
+    explanation: "110 ml × 0,15 = 16,5 ml etanolo; 16,5 × 0,8 ≈ 13,2 g; 13,2 g × 7 kcal/g ≈ 92,4 kcal (≈ 92,55 con arrotondamenti)."
+  },
+  {
+    id: "MC041",
+    question: "L'acqua è un elemento essenziale per la sopravvivenza dell'organismo umano che non tollera variazioni superiori a:",
+    options: [
+      "A. 3%",
+      "B. 5%",
+      "C. 7%",
+      "D. 9%",
+      "E. 12%"
+    ],
+    answerIndex: 4,
+    explanation: "Perdite idriche elevate compromettono la sopravvivenza: già 7–10% è molto pericoloso, e oltre ~10–12% è generalmente incompatibile con la vita."
+  },
+  {
+    id: "MC042",
+    question: "Cosa si intende per biodisponibilità di un nutriente?",
+    options: [
+      "A. La quantità di nutriente che viene assorbito dall'organismo",
+      "B. La quantità di nutriente contenuta in un alimento",
+      "C. Il ciclo biologico a cui è sottoposto un nutriente una volta ingerito nell'organismo",
+      "D. La percentuale di nutriente utilizzato dall'organismo sul totale del nutriente introdotto con l'alimento",
+      "E. La quantità di nutriente che l'organismo può mettere a riserva"
+    ],
+    answerIndex: 3,
+    explanation: "È la frazione effettivamente utilizzabile dall’organismo rispetto a quanto introdotto con l’alimento: non basta contenuto o assorbimento, conta l’utilizzo reale."
+  },
+  {
+  id: "MC043",
+  question: "Con riferimento ai micro e macro nutrienti, a cosa si riferisce il termine \"essenziale\"?",
+  options: [
+    "A. Ad una sostanza utilizzata in via elettiva per lo svolgimento di alcune funzioni biologiche e che l'organismo non è in grado di sintetizzare e pertanto deve essere apportato con la dieta",
+    "B. Ad una sostanza che l'organismo è in grado di sintetizzare",
+    "C. Ad una sostanza fondamentale che deriva sia dalla dieta sia dal metabolismo interno",
+    "D. Ad una sostanza utilizzata solo in via secondaria",
+    "E. Nessuna risposta è corretta"
+  ],
+  answerIndex: 0,
+  explanation: "In nutrizione “essenziale” indica una sostanza che l’organismo non è in grado di sintetizzare (o non a sufficienza) e che deve quindi essere introdotta con la dieta."
+},
+{
+  id: "MC044",
+  question: "Secondo i regolamenti UE 1924/2006, qual è la definizione di Health Claims?",
+  options: [
+    "A. Indicazione del peso del prodotto",
+    "B. Qualunque indicazione che affermi, suggerisca o sottintenda l'esistenza di un rapporto tra una categoria di alimenti, un alimento o uno dei suoi componenti e la salute",
+    "C. Indicazione su prodotti importati",
+    "D. La tossicità di un alimento",
+    "E. La dicitura: senza, con pochi, a basso contenuto"
+  ],
+  answerIndex: 1,
+  explanation: "Gli Health Claims sono indicazioni che stabiliscono un rapporto tra un alimento (o componente) e la salute. Le diciture “senza/a basso contenuto” sono Nutrition Claims."
+},
+{
+  id: "MC045",
+  question: "La refrigerazione quali caratteristiche presenta tra le seguenti?",
+  options: [
+    "A. Svolge funzione battericida",
+    "B. Accelera le reazioni enzimatiche",
+    "C. Svolge funzione batteriostatica",
+    "D. È neutra rispetto alle cariche batteriche",
+    "E. Svolge azione battericida e batteriostatica"
+  ],
+  answerIndex: 2,
+  explanation: "La refrigerazione (circa 0–4°C) rallenta o blocca la crescita microbica: è batteriostatica, non necessariamente battericida."
+},
+{
+  id: "MC046",
+  question: "Quanti zuccheri raffinati dovrebbero essere assunti giornalmente, come quantità massima consentita per una corretta alimentazione?",
+  options: [
+    "A. 15 grammi",
+    "B. 30 grammi",
+    "C. 50 grammi",
+    "D. 60 grammi",
+    "E. 80 grammi"
+  ],
+  answerIndex: 2,
+  explanation: "Riferimento tipico nei quiz: non superare circa il 10% delle calorie totali da zuccheri semplici; su 2000 kcal sono ~50 g."
+},
+{
+  id: "MC047",
+  question: "La fermentazione è un mezzo di conservazione di tipo:",
+  options: [
+    "A. Chimico",
+    "B. Fisico",
+    "C. Biologico",
+    "D. Chimico-fisico",
+    "E. Fisico-biologico"
+  ],
+  answerIndex: 2,
+  explanation: "È un metodo biologico perché impiega microrganismi (batteri/lieviti) che producono sostanze (acidi/alcol) sfavorevoli ai patogeni."
+},
+{
+  id: "MC048",
+  question: "Nelle reazioni anaboliche:",
+  options: [
+    "A. Si passa da molecole semplici a molecole complesse, sono endoergoniche e l'energia dei prodotti aumenta rispetto ai reagenti",
+    "B. Si passa da molecole complesse a semplici, sono esoergoniche",
+    "C. Si passa da molecole semplici a complesse, sono esoergoniche",
+    "D. Si passa da molecole complesse a semplici, sono endoergoniche"
+  ],
+  answerIndex: 0,
+  explanation: "L’anabolismo costruisce molecole complesse da molecole semplici e richiede energia (reazioni endoergoniche)."
+},
+{
+  id: "MC049",
+  question: "Le tecniche di conservazione degli alimenti servono all'industria alimentare per:",
+  options: [
+    "A. Trasferire gli alimenti nel tempo e nello spazio lasciando inalterate le proprietà nutritive e organolettiche",
+    "B. Arricchirne il valore nutrizionale",
+    "C. Modificare la composizione per evitare contaminazione",
+    "D. Garantire la digeribilità",
+    "E. Tutte le risposte sono corrette"
+  ],
+  answerIndex: 0,
+  explanation: "Lo scopo primario è rendere possibile il consumo nel tempo e nello spazio mantenendo le caratteristiche il più possibile inalterate."
+},
+{
+  id: "MC050",
+  question: "La differenza tra congelamento e surgelazione risiede in quali dei seguenti fattori:",
+  options: [
+    "A. Nella temperatura utilizzata",
+    "B. Nella dimensione dei cristalli di ghiaccio che si formano",
+    "C. Nella velocità di solidificazione",
+    "D. Nelle caratteristiche che il prodotto presenta dopo lo scongelamento",
+    "E. Tutte le risposte sono corrette"
+  ],
+  answerIndex: 4,
+  explanation: "La surgelazione è più rapida e porta a cristalli più piccoli (minori danni cellulari), con migliori caratteristiche post-scongelamento; cambiano anche temperature e velocità."
+},
+{
+  id: "MC051",
+  question: "Si calcoli l'IMC per un individuo di peso pari a 70 kg e con un’altezza di 178 cm:",
+  options: [
+    "A. 22,09",
+    "B. 21,15",
+    "C. 20,69",
+    "D. 20,38",
+    "E. 18,16"
+  ],
+  answerIndex: 0,
+  explanation: "IMC = Peso/Altezza^2 = 70/1,78^2 = 70/3,1684 ≈ 22,09."
+},
+{
+  id: "MC052",
+  question: "L’individuo sopra indicato (IMC 22,09) è:",
+  options: [
+    "A. Sottopeso",
+    "B. Normopeso",
+    "C. Eccesso ponderale",
+    "D. Obeso",
+    "E. Non è classificabile in base all’IMC"
+  ],
+  answerIndex: 1,
+  explanation: "Il range del normopeso è 18,5 - 24,9."
+},
+{
+  id: "MC053",
+  question: "L’introduzione di 50 Kcal giornaliere in meno rispetto al fabbisogno comporta:",
+  options: [
+    "A. La riduzione di circa 4 kg di peso in un anno",
+    "B. La riduzione di circa 2 kg di peso in un anno (50×365)/ 9",
+    "C. La riduzione di 2 kg di peso in un mese",
+    "D. La riduzione di 1 kg di peso in un mese",
+    "E. Nessuna modificazione del peso"
+  ],
+  answerIndex: 1,
+  explanation: "50×365 = 18.250 kcal/anno; 18.250/9 ≈ 2.027 g ≈ 2 kg (stima semplificata usando 9 kcal/g)."
+},
+{
+  id: "MC054",
+  question: "Cosa si misura con la calorimetria indiretta?",
+  options: [
+    "A. Il calore rilasciato dall’organismo in condizioni di riposo",
+    "B. Il contenuto energetico degli alimenti",
+    "C. L’ossigeno utilizzato per ossidare i nutrienti e l’anidride carbonica liberata",
+    "D. Il variare della termoregolazione durante l’attività fisica",
+    "E. Il livello di azoto nel metabolismo degli alimenti proteici"
+  ],
+  answerIndex: 2,
+  explanation: "La calorimetria indiretta stima il dispendio energetico misurando gli scambi gassosi respiratori (O2 consumato e CO2 prodotta)."
+},
+{
+  id: "MC055",
+  question: "Il maltosio è un disaccaride formato da:",
+  options: [
+    "A. Glucosio e fruttosio",
+    "B. Glucosio e galattosio",
+    "C. Glucosio e glucosio",
+    "D. Fruttosio e galattosio",
+    "E. Saccarosio e glucosio"
+  ],
+  answerIndex: 2,
+  explanation: "Il maltosio è formato da due molecole di glucosio (spesso derivante dall’idrolisi dell’amido)."
+},
+{
+  id: "MC056",
+  question: "Qual è la caratteristica della dieta mediterranea che non ha subito modificazioni nel tempo?",
+  options: [
+    "A. Le comuni scelte alimentari",
+    "B. L’equilibrio dei costituenti",
+    "C. L’uso di tipici prodotti verdi e gialli",
+    "D. La frugalità e la prevalenza dei vegetali nei consumi alimentari",
+    "E. La qualità dei cereali e dei legumi"
+  ],
+  answerIndex: 3,
+  explanation: "Il cardine storico è la base vegetale e la moderazione (frugalità), anche se prodotti e proporzioni possono variare."
+},
+{
+  id: "MC057",
+  question: "La miscela cereali e legumi è importante perché?",
+  options: [
+    "A. Aumenta l'apporto calorico",
+    "B. Riduce la glicemia",
+    "C. Le proteine si complementano",
+    "D. È più facile da digerire",
+    "E. Elimina i grassi"
+  ],
+  answerIndex: 2,
+  explanation: "Cereali e legumi si completano nel profilo amminoacidico (carenze reciproche di amminoacidi essenziali)."
+},
+{
+  id: "MC058",
+  question: "Qual è il fabbisogno calorico giornaliero approssimativo di un uomo, in condizioni di attività normale?",
+  options: [
+    "A. 10 Kcal/KG",
+    "B. 30 Kcal/KG",
+    "C. 40 Kcal/KG",
+    "D. 60 Kcal/KG",
+    "E. 100 Kcal/KG"
+  ],
+  answerIndex: 1,
+  explanation: "Stima rapida: circa 30 kcal/kg/die (es. 70 kg → ~2100 kcal)."
+},
+{
+  id: "MC059",
+  question: "Si definisce \"Principio Nutrizionale\" (in senso di Macronutriente/Principio Alimentare) qualsiasi sostanza complessa contenuta negli alimenti che:",
+  options: [
+    "A. Non può essere utilizzata se non previamente scissa in nutrienti",
+    "B. Viene assorbita direttamente senza digestione",
+    "C. Non ha valore calorico",
+    "D. È sempre inorganica",
+    "E. È presente solo negli integratori"
+  ],
+  answerIndex: 0,
+  explanation: "I principi alimentari/macronutrienti sono sostanze complesse che devono essere digerite e scisse in nutrienti assorbibili."
+},
+{
+  id: "MC060",
+  question: "L’EFSA è stata istituita:",
+  options: [
+    "A. Nel 1990",
+    "B. Nel 2002, in seguito alle crisi alimentari degli anni 90",
+    "C. Nel 2010",
+    "D. Nel 1950",
+    "E. Non è ancora operativa"
+  ],
+  answerIndex: 1,
+  explanation: "È stata istituita nel 2002 (Reg. (CE) n. 178/2002) in risposta alle crisi alimentari degli anni ’90."
+},
+{
+  id: "MC061",
+  question: "Come si definisce un alimento secondo il regolamento CE n. 178/2002?",
+  options: [
+    "A. Qualsiasi sostanza o prodotto trasformato, parzialmente trasformato o non trasformato, destinato ad essere ingerito da esseri umani",
+    "B. Solo i prodotti vegetali",
+    "C. Solo i prodotti confezionati",
+    "D. Qualsiasi sostanza commestibile compresi i farmaci",
+    "E. I prodotti agricoli prima della raccolta"
+  ],
+  answerIndex: 0,
+  explanation: "Definizione ampia: include sostanze/prodotti destinati a essere ingeriti (anche bevande e gomme), ma esclude farmaci, tabacco e stupefacenti."
+},
+{
+  id: "MC062",
+  question: "Sulla base dell’applicazione della formula dell’IOM si calcoli il dispendio energetico di un individuo di sesso maschile, età 35 anni, peso 65 kg, altezza 170 cm, impiegato (PA = 1,1):",
+  options: [
+    "A. 2136,12 kcal",
+    "B. 2475,07 kcal",
+    "C. 2515,78 kcal",
+    "D. 2533,92 kcal",
+    "E. Nessuna risposta è corretta"
+  ],
+  answerIndex: 1,
+  explanation: "Applicando la formula IOM per uomini adulti: EER = 662 - (9.53×Età) + PA×[(15.91×Peso) + (539.6×Altezza in m)]."
+},
+{
+  id: "MC063",
+  question: "Sulla base dei dati forniti nella domanda precedente (o assumendo un'altezza standard di 170 cm), calcola il peso corporeo desiderabile applicando la formula di Lorentz:",
+  options: [
+    "A. 70 maschi e 65 femmine",
+    "B. 65 maschi e 60 femmine",
+    "C. 68 maschi e 62 femmine",
+    "D. 75 maschi e 70 femmine",
+    "E. 60 maschi e 55 femmine"
+  ],
+  answerIndex: 1,
+  explanation: "Formula di Lorentz: P = h - 100 - (h-150)/K. Per 170 cm: uomo K=4 → 65 kg; donna K=2 → 60 kg."
+},
+{
+  id: "MC064",
+  question: "L’alimento cardine del modello alimentare mediterraneo risulta essere:",
+  options: [
+    "A. La carne rossa",
+    "B. Il burro",
+    "C. L’olio extravergine di oliva",
+    "D. I latticini",
+    "E. Il vino"
+  ],
+  answerIndex: 2,
+  explanation: "È la principale fonte di grassi aggiunti nel modello mediterraneo."
+},
+{
+  id: "MC065",
+  question: "Il \"Seven Countries Study\" condotto dagli studiosi Keys e White evidenziò:",
+  options: [
+    "A. La stretta correlazione tra la dieta e lo stile di vita, come fattori determinanti di rischio per le malattie cardiovascolari",
+    "B. L'importanza delle proteine animali per la crescita",
+    "C. Che i grassi saturi sono benefici per il cuore",
+    "D. Che non esiste correlazione tra colesterolo e infarto",
+    "E. L'efficacia della dieta chetogenica"
+  ],
+  answerIndex: 0,
+  explanation: "Evidenziò la relazione tra dieta/stile di vita e rischio cardiovascolare, con minore incidenza in popolazioni a dieta povera di grassi saturi e ricca di alimenti vegetali."
+},
+{
+  id: "MC066",
+  question: "Se con un bicchiere di bevanda alcolica da 115 ml introduco nell’organismo 90,26 Kcal, qual è la gradazione alcolica della bevanda?",
+  options: [
+    "A. 13,99 % vol",
+    "B. 14,32 % vol",
+    "C. 16,10 % vol",
+    "D. 18,19 % vol",
+    "E. 22,13 % vol"
+  ],
+  answerIndex: 0,
+  explanation: "Calcolo inverso: 90,26 = 115 × X × 0,8 × 7 → X ≈ 0,140 ≈ 14% vol."
+},
+{
+  id: "MC067",
+  question: "Le radiazioni ionizzanti utilizzate per la conservazione hanno un effetto:",
+  options: [
+    "A. Batteriostatico",
+    "B. Neutro",
+    "C. Battericida",
+    "D. Antiossidante",
+    "E. Lievitante"
+  ],
+  answerIndex: 2,
+  explanation: "Danneggiano il DNA dei microrganismi determinandone la morte (effetto battericida)."
+},
+{
+  id: "MC068",
+  question: "Si definisce processo produttivo analitico:",
+  options: [
+    "A. Un processo che utilizza una sola materia prima (o una miscela) per ottenere un unico prodotto",
+    "B. Un processo che utilizza diverse materie prime che confluiscono in un solo prodotto (Sintetico)",
+    "C. Un processo che utilizza un’unica materia prima per realizzare molteplici prodotti",
+    "D. Un processo che non trasforma la materia",
+    "E. Nessuna risposta è corretta"
+  ],
+  answerIndex: 2,
+  explanation: "È un processo in cui da un’unica materia prima si ottengono più prodotti (es. raffinazione)."
+},
+{
+  id: "MC069",
+  question: "Quali alimenti appartengono alla 3a gamma?",
+  options: [
+    "A. Gli alimenti congelati e surgelati",
+    "B. Gli alimenti pre-cotti e pre-cucinati (5a gamma)",
+    "C. Gli alimenti in scatola e conserve (2a gamma)",
+    "D. Gli alimenti freschi o deperibili (1a gamma)",
+    "E. Le insalate lavate e tagliate (4a gamma)"
+  ],
+  answerIndex: 0,
+  explanation: "La 3a gamma comprende i prodotti congelati e surgelati (I fresco, II conserve, III surgelati, IV pronto consumo fresco, V precotti)."
+},
+{
+  id: "MC070",
+  question: "L’indice chimico di una proteina è:",
+  options: [
+    "A. Una misura della sua quantità",
+    "B. Il rapporto tra la quantità dell'amminoacido limitante nella proteina in esame e la quantità dello stesso amminoacido nella proteina di riferimento",
+    "C. La digeribilità della proteina",
+    "D. Il contenuto totale di azoto",
+    "E. Il valore energetico della proteina"
+  ],
+  answerIndex: 1,
+  explanation: "Misura la qualità proteica confrontando l’amminoacido essenziale limitante con quello di una proteina di riferimento."
+},
+{
+  id: "MC071",
+  question: "Si calcoli l'IMC per individuo di peso pari a 90 Kg e con altezza di 175 cm:",
+  options: [
+    "A. 25,00",
+    "B. 29,39",
+    "C. 32,15",
+    "D. 22,50",
+    "E. 27,80"
+  ],
+  answerIndex: 1,
+  explanation: "IMC = 90/1,75^2 = 90/3,0625 ≈ 29,39."
+},
+{
+  id: "MC072",
+  question: "Cos’è l’ATP?",
+  options: [
+    "A. È un derivato delle reazioni cataboliche e costituisce una riserva di energia",
+    "B. È una vitamina",
+    "C. È un grasso di riserva",
+    "D. È una proteina strutturale",
+    "E. È un enzima digestivo"
+  ],
+  answerIndex: 0,
+  explanation: "L’ATP è la “moneta energetica” cellulare: prodotto dal catabolismo e usato per sostenere reazioni e lavori biologici."
+},
+{
+  id: "MC073",
+  question: "Quando si parla di etichettatura alimentare, i claim basati sulla riduzione dei rischi di malattia o salute dei bambini:",
+  options: [
+    "A. Possono essere scritti liberamente dal produttore",
+    "B. Sono vietati in Europa",
+    "C. Possono essere autorizzati dai singoli paesi in seguito a parere positivo dell’EFSA",
+    "D. Dipendono solo dal marketing",
+    "E. Non richiedono validazione scientifica"
+  ],
+  answerIndex: 2,
+  explanation: "Sono claims dell’Art. 14 del Reg. (CE) 1924/2006 e richiedono autorizzazione con valutazione scientifica (parere EFSA)."
+},
+{
+  id: "MC074",
+  question: "Un individuo con metabolismo basale giornaliero di 1600 Kcal che svolge un’attività fisica che comporta un TAF pari a 1,8 avrà un costo energetico dell’attività pari a:",
+  options: [
+    "A. 2,16 Kcal/min",
+    "B. 2,50 Kcal/min",
+    "C. 2,43 Kcal/min",
+    "D. 1,99 Kcal/min",
+    "E. 1,86 Kcal/min"
+  ],
+  answerIndex: 3,
+  explanation: "MB/min = 1600/1440 ≈ 1,11 Kcal/min; costo = 1,11 × 1,8 ≈ 1,99 Kcal/min."
+},
+{
+  id: "MC075",
+  question: "In quale bevanda alcolica sono significativamente presenti composti minori con particolari effetti funzionali (es. resveratrolo)?",
+  options: [
+    "A. Nella birra",
+    "B. Nel vino",
+    "C. Nei liquori",
+    "D. Nella vodka",
+    "E. Nella grappa"
+  ],
+  answerIndex: 1,
+  explanation: "Nel vino (soprattutto rosso) sono presenti polifenoli come il resveratrolo con attività antiossidante."
+},
+{
+  id: "MC076",
+  question: "Il regime alimentare per ridurre il peso prevede l’adozione di un deficit di 700-1000 Cal al giorno. Questo comporta una perdita di peso settimanale di:",
+  options: [
+    "A. 0,5-1,0 kg",
+    "B. 0,1-0,5 kg",
+    "C. 1-2 kg",
+    "D. 2,1-2,3 kg",
+    "E. Maggiore di 4 kg"
+  ],
+  answerIndex: 0,
+  explanation: "Un deficit di ~7000–7500 kcal corrisponde a circa 1 kg di perdita: 700–1000 kcal/die porta tipicamente a 0,5–1,0 kg/settimana."
+},
+{
+  id: "MC077",
+  question: "Un individuo di 70 Kg con tasso alcolemico di 40 mg/100ml, quanti grammi di alcool avrà ingerito (assumendo ingestione a digiuno, formula di Widmark)?",
+  options: [
+    "A. 87 g",
+    "B. 40 g",
+    "C. 32 g",
+    "D. 25 g",
+    "E. 19 g"
+  ],
+  answerIndex: 4,
+  explanation: "40 mg/100 ml = 0,4 g/L. Widmark: Q = 0,4 × 70 × 0,7 ≈ 19,6 g (≈ 19 g)."
+},
+{
+  id: "MC078",
+  question: "Cosa si intende per “fattore limitante” nella composizione delle proteine?",
+  options: [
+    "A. L’amminoacido presente in quantità minore nell’alimentazione quotidiana",
+    "B. L’amminoacido essenziale maggiormente carente in un alimento perché limita l’assimilazione dei nutrienti",
+    "C. L’amminoacido che rende la proteina indigeribile",
+    "D. L’amminoacido essenziale maggiormente carente in una proteina (o miscela) perché limita l’utilizzazione degli altri amminoacidi per la sintesi proteica",
+    "E. Tutte le risposte sono corrette"
+  ],
+  answerIndex: 3,
+  explanation: "È l’amminoacido essenziale più carente nella proteina/miscela: limita l’utilizzazione degli altri per la sintesi proteica."
+},
+{
+  id: "MC079",
+  question: "Una proteina è a “basso valore biologico” quando:",
+  options: [
+    "A. Quando manca anche di un solo amminoacido essenziale",
+    "B. Quando mancano più amminoacidi essenziali",
+    "C. Quando pur presenti tutti gli amminoacidi essenziali non sono presenti nella giusta proporzione",
+    "D. Tutte le risposte sono corrette",
+    "E. Nessuna risposta è corretta"
+  ],
+  answerIndex: 3,
+  explanation: "Il valore biologico diminuisce se mancano amminoacidi essenziali o se sono sbilanciati: anche la carenza/squilibrio di uno solo lo riduce."
+},
+{
+  id: "MC080",
+  question: "Si definisce nutriente:",
+  options: [
+    "A. Qualsiasi sostanza presente in un alimento",
+    "B. Qualsiasi sostanza che venga introdotta con la dieta",
+    "C. Il componente dell’alimento che viene digerito",
+    "D. Ogni componente chimico che viene utilizzato dall’organismo per fini metabolici",
+    "E. Un componente aggiunto all’alimento per scopi tecnologici"
+  ],
+  answerIndex: 3,
+  explanation: "Un nutriente è un componente chimico utilizzato dall’organismo per fini metabolici (energia, crescita, regolazione)."
+},
+{
+  id: "MC081",
+  question: "Quali tra le seguenti sostanze è un nutriente:",
+  options: [
+    "A. Luteina",
+    "B. Amido",
+    "C. Cellulosa",
+    "D. Glucosio",
+    "E. Acido linolenico",
+    "F. Lisina",
+    "G. Tutti questi componenti"
+  ],
+  answerIndex: 6,
+  explanation: "Nel concetto esteso di sostanze nutritive rientrano anche componenti come fibra e composti bioattivi; tra le opzioni, la risposta prevista è “tutti”."
+},
+{
+  id: "MC082",
+  question: "Che cosa possono contenere gli alimenti?",
+  options: [
+    "A. Macronutrienti",
+    "B. Composti non nutrienti",
+    "C. Micronutrienti (vitamine e sali minerali)",
+    "D. Fibra e anti-nutrienti",
+    "E. Tutti questi componenti"
+  ],
+  answerIndex: 4,
+  explanation: "Gli alimenti sono matrici complesse: contengono nutrienti, fibra e anche composti non nutritivi/antinutrienti."
+},
+{
+  id: "MC083",
+  question: "Nelle reazioni cataboliche:",
+  options: [
+    "A. Si consuma ossigeno e si produce biossido di carbonio (respirazione cellulare)",
+    "B. Si libera energia (esoergoniche)",
+    "C. Si utilizza parte dell’energia per produrre calore corporeo",
+    "D. Si immagazzina parte dell’energia nei legami ATP (ricarica dell'ADP)",
+    "E. Tutte le risposte sono corrette"
+  ],
+  answerIndex: 4,
+  explanation: "Il catabolismo degrada molecole liberando energia, calore e producendo ATP; nella respirazione cellulare coinvolge anche scambi di O2/CO2."
+},
+{
+  id: "MC084",
+  question: "Il sistema di “accoppiamento” o “trucco biologico” (biochemical coupling) consiste in:",
+  options: [
+    "A. Nell’unione di più alimenti",
+    "B. Nella digestione veloce",
+    "C. Un’attività escogitata dal nostro organismo (uso dell'ATP) per superare il problema della spontaneità delle reazioni anaboliche",
+    "D. Un processo anaerobico",
+    "E. Nessuna risposta"
+  ],
+  answerIndex: 2,
+  explanation: "Le reazioni anaboliche richiedono energia: l’organismo le accoppia all’idrolisi dell’ATP per renderle termodinamicamente possibili."
+},
+{
+  id: "MC085",
+  question: "Come viene calcolato il fabbisogno di energia nell’adulto?",
+  options: [
+    "A. Sulla base degli apporti di energia",
+    "B. Sulla base del dispendio energetico",
+    "C. Sulla base degli apporti di energia e dell’attività fisica",
+    "D. In relazione alla sola attività fisica",
+    "E. Sulla base della composizione corporea"
+  ],
+  answerIndex: 1,
+  explanation: "Il fabbisogno energetico corrisponde al dispendio energetico totale (MB + attività fisica + termogenesi)."
+},
+{
+  id: "MC086",
+  question: "Come si definisce il metabolismo basale?",
+  options: [
+    "A. La quota minima di energia richiesta dall’organismo in condizioni stazionarie per svolgere le attività involontarie necessarie al mantenimento e funzionamento dei tessuti",
+    "B. La quota di energia per gli organi vitali",
+    "C. La quota di energia per la temperatura corporea",
+    "D. La quota di energia per la respirazione",
+    "E. La quota di energia prodotta in 24 ore"
+  ],
+  answerIndex: 0,
+  explanation: "È la minima energia necessaria in condizioni standard (riposo, digiuno) per le funzioni involontarie essenziali."
+},
+{
+  id: "MC087",
+  question: "Qual è il fabbisogno calorico giornaliero approssimativo di un uomo, in condizioni di riposo (sedentario/mantenimento base)?",
+  options: [
+    "A. 100 kcal/kg",
+    "B. 80 kcal/kg",
+    "C. 60 kcal/kg",
+    "D. 30 kcal/kg",
+    "E. 10 kcal/kg"
+  ],
+  answerIndex: 3,
+  explanation: "Stima rapida di mantenimento per un sedentario: circa 30 kcal/kg (il MB puro è più basso, ma il fabbisogno giornaliero del sedentario viene spesso stimato così)."
+},
+{
+  id: "MC088",
+  question: "Le differenze tra individui nel valore della quota metabolica a riposo sono correlate a tutti i fattori sotto elencati, eccetto che a:",
+  options: [
+    "A. Alimentazione (Intesa come dieta momentanea)",
+    "B. Taglia corporea",
+    "C. Peso corporeo",
+    "D. Età",
+    "E. Sesso"
+  ],
+  answerIndex: 0,
+  explanation: "Il metabolismo a riposo dipende soprattutto da taglia/peso (massa magra), età e sesso; la dieta momentanea non è un determinante diretto della quota metabolica intrinseca."
+},
+{
+  id: "MC089",
+  question: "Come si comporta il metabolismo di base di un anziano rispetto ad un giovane?",
+  options: [
+    "A. Aumenta leggermente con l’età",
+    "B. Aumenta proporzionalmente al peso",
+    "C. Diminuisce",
+    "D. Diminuisce negli uomini ma non nelle donne",
+    "E. Rimane invariato"
+  ],
+  answerIndex: 2,
+  explanation: "In genere diminuisce con l’età per riduzione della massa magra e cambiamenti fisiologici."
+},
+{
+  id: "MC090",
+  question: "L’introduzione di 100 kcal giornaliere in più rispetto al fabbisogno comporta:",
+  options: [
+    "A. L’aumento di circa 4 kg di peso in un anno",
+    "B. L’aumento di circa 2 kg di peso in un anno",
+    "C. L’aumento di 2 kg di peso in un mese",
+    "D. La riduzione di 1 kg di peso in un mese",
+    "E. Nessuna modificazione del peso"
+  ],
+  answerIndex: 0,
+  explanation: "100×365 = 36.500 kcal/anno; con 9.000 kcal/kg (stima semplificata) → ~4,05 kg."
+},
+{
+  id: "MC091",
+  question: "In un soggetto sedentario, un eccesso calorico di 4500 kcal comporta un aumento di massa grassa di circa:",
+  options: [
+    "A. 0,1 kg",
+    "B. 0,5 kg",
+    "C. 1,0 kg",
+    "D. 1,5 kg",
+    "E. 5 kg"
+  ],
+  answerIndex: 1,
+  explanation: "Stima semplificata: 4500/9000 = 0,5 kg (usando 9 kcal/g come riferimento)."
+},
+{
+  id: "MC092",
+  question: "Qual è la differenza tra TAF e LAF?",
+  options: [
+    "A. Il TAF è legato al peso...",
+    "B. Il TAF è la somma dei TAF...",
+    "C. Il TAF è il tasso di attività fisica ed esprime l’incremento di dispendio energetico legato ad una determinata attività fisica rispetto al MB; il LAF è una ponderazione dei TAF delle singole attività per i rispettivi tempi ed esprime il dispendio nelle 24 ore come multiplo del MB",
+    "D. Il TAF comprende il MB...",
+    "E. Nessuna risposta"
+  ],
+  answerIndex: 2,
+  explanation: "TAF (PAR) = costo di una singola attività come multiplo del MB; LAF (PAL) = media ponderata dei TAF sull’intera giornata."
+},
+{
+  id: "MC093",
+  question: "Un individuo con un metabolismo basale giornaliero di 1400 kcal che svolge un’attività fisica che comporta un TAF pari a 2,5 avrà un costo energetico dell’attività pari a:",
+  options: [
+    "A. 2,16 kcal/min",
+    "B. 2,50 kcal/min",
+    "C. 2,43 kcal/min",
+    "D. 2,28 kcal/min",
+    "E. 1,89 kcal/min"
+  ],
+  answerIndex: 2,
+  explanation: "MB/min = 1400/1440 ≈ 0,972 kcal/min; costo = 0,972 × 2,5 ≈ 2,43 kcal/min."
+},
+{
+  id: "MC094",
+  question: "Sulla base dell’applicazione della formula di Harris-Benedict si calcoli il dispendio energetico di un individuo di sesso maschile, età 35 anni, peso 65 kg, altezza 170cm, impiegato (LAF=1,55):",
+  options: [
+    "A. 2136,12 kcal",
+    "B. 2431,17 kcal",
+    "C. 2515,78 kcal",
+    "D. 2533,92 kcal",
+    "E. ………"
+  ],
+  answerIndex: 1,
+  explanation: "Si calcola il MB con Harris-Benedict per uomini e poi si moltiplica per LAF=1,55 per ottenere il dispendio energetico totale."
+},
+{
+  id: "MC095",
+  question: "Sulla base dell’applicazione della formula di Harris-Benedict si calcoli il dispendio energetico di un individuo di sesso maschile, età 35 anni, peso 60 kg, altezza 170 cm, impiegato (LAF = 1,55):",
+  options: [
+    "A. 2144 kcal",
+    "B. 2325  kcal",
+    "C. 2550 kcal",
+    "D. 2240 kcal"
+  ],
+  answerIndex: 1,
+  explanation: "Si calcola il MB con Harris-Benedict per uomini e poi si moltiplica per LAF=1,55; il valore proposto come risposta è 2325 kcal."
+},
+{
+  id: "MC096",
+  question: "Sulla base dei parametri forniti nella domanda precedente (riferito al soggetto di 65 kg della domanda 95), si calcoli l’IMC per lo stesso individuo:",
+  options: [
+    "A. 22,09",
+    "B. 21,15",
+    "C. 20,69",
+    "D. 20,38",
+    "E. 22,49"
+  ],
+  answerIndex: 4,
+  explanation: "IMC = 65/(1,70)^2 = 65/2,89 = 22,49."
+},
+{
+  id: "MC097",
+  question: "Sulla base dei dati forniti nella domanda precedente calcola il peso corporeo desiderabile applicando la formula di Lorenz (indicare il risultato per maschi e femmine):",
+  options: [
+    "A. 90 maschi e 80 femmine",
+    "B. 87 maschi e 70 femmine",
+    "C. 65 maschi e 60 femmine",
+    "D. 79 maschi e 65 femmine",
+    "E. 70 maschi e 60 femmine"
+  ],
+  answerIndex: 2,
+  explanation: "Con altezza 170 cm: uomo = 170-100-(20/4)=65; donna = 170-100-(20/2)=60."
+},
+{
+  id: "MC098",
+  question: "Il consumo energetico è influenzato da:",
+  options: [
+    "A. Peso, età, sesso",
+    "B. Peso, composizione corporea",
+    "C. Temperatura corporea ed ambientale, febbre",
+    "D. Tensione nervosa, affaticamento, farmaci, esami",
+    "E. Tutte le risposte indicate"
+  ],
+  answerIndex: 4,
+  explanation: "Il dispendio energetico totale dipende da molte variabili: caratteristiche individuali, composizione corporea, termoregolazione e stato fisiologico."
+},
+{
+  id: "MC099",
+  question: "Cosa si intende per “turnover delle proteine”?",
+  options: [
+    "A. Il rapporto tra introduzione ed eliminazione degli amminoacidi provenienti dalle proteine della dieta",
+    "B. Il processo di demolizione e sintesi cui vanno incontro continuamente con diverse velocità le proteine corporee. E' un processo che avviene all'interno della cellula",
+    "C. La incessante demolizione delle proteine corporee",
+    "D. La differente velocità di digestione delle proteine animali e vegetali",
+    "E. È un termine senza un significato concreto"
+  ],
+  answerIndex: 1,
+  explanation: "È il continuo processo di degradazione e risintesi delle proteine corporee, con velocità diverse nei vari tessuti."
+},
+{
+  id: "MC100",
+  question: "La funzione fisiologica degli amminoacidi è quella di:",
+  options: [
+    "A. Costruire le proteine corporee",
+    "B. Fornire energia",
+    "C. Bloccare la sensazione della fame",
+    "D. Le prime due funzioni",
+    "E. Le prime due funzioni (F. Tutte e tre le funzioni)"
+  ],
+  answerIndex: 3,
+  explanation: "Gli amminoacidi servono principalmente alla sintesi proteica e possono essere usati anche a fini energetici in specifiche condizioni metaboliche."
+},
+{
+  id: "MC101",
+  question: "Per l’adulto il livello ottimale di assunzione giornaliera delle proteine è:",
+  options: [
+    "A. 0,8 g per kg di peso corporeo ideale",
+    "B. 2 g per kg di peso corporeo ideale",
+    "C. 3 g per kg di peso corporeo ideale",
+    "D. 1,5 g per kg di peso corporeo ideale",
+    "E. 0,5 g per kg di peso corporeo ideale"
+  ],
+  answerIndex: 0,
+  explanation: "Raccomandazione standard per adulto sano: circa 0,8 g/kg/die per mantenere il bilancio azotato."
+},
+{
+  id: "MC102",
+  question: "Nel sistema Alimentazione/Nutrizione sotto quale aspetto la seconda disciplina (Nutrizione) si differenzia dalla prima?",
+  options: [
+    "A. Rapporto con la salute",
+    "B. Selezione delle risorse disponibili per il consumo",
+    "C. Metodologie di studio",
+    "D. Dose/risposta all’introito di nutrienti ed energia al livello individuale e di popolazione",
+    "E. Valutazione della qualità degli alimenti"
+  ],
+  answerIndex: 3,
+  explanation: "La Nutrizione studia la relazione dose/risposta tra introito di nutrienti/energia e salute dell’individuo e della popolazione."
+},
+{
+  id: "MC103",
+  question: "Il picco alcolemico in concomitanza con l’ingestione degli alimenti si raggiunge:",
+  options: [
+    "a) Dopo 20-35 minuti",
+    "b) Dopo 30-45 min",
+    "c) Dopo 60-90 min",
+    "d) Prima dei 60 min",
+    "e) Dopo 90 min"
+  ],
+  answerIndex: 2,
+  explanation: "Con cibo nello stomaco l’assorbimento rallenta e il picco arriva in 60–90 minuti; a digiuno è tipicamente 30–45 minuti."
+},
+{
+  id: "MC104",
+  question: "Il saccarosio è un disaccaride formato da glucosio e da:",
+  options: [
+    "a) Glucosio",
+    "b) Mannosio",
+    "c) Galattosio",
+    "d) Ribulosio",
+    "e) Fruttosio"
+  ],
+  answerIndex: 4,
+  explanation: "Il saccarosio è formato da glucosio + fruttosio."
+},
+{
+  id: "MC105",
+  question: "Quali sono le principali risorse estraibili dalla litosfera?",
+  options: [
+    "a) Risorse energetiche",
+    "b) Minerali metallici",
+    "c) Sostanze chimiche",
+    "d) Acqua",
+    "e) Le risposte A e B sono corrette"
+  ],
+  answerIndex: 4,
+  explanation: "Dalla litosfera si estraggono soprattutto risorse energetiche fossili e minerali (tra cui metallici)."
+},
+{
+  id: "MC106",
+  question: "Quando un metallo viene definito abbondante?",
+  options: [
+    "a) Quando è presente nella litosfera ad una percentuale sup a 10",
+    "b) Quando è presente nella litosfera ad una percentuale sup a 1",
+    "c) Quando è presente nella litosfera ad una percentuale sup a 0,1",
+    "d) Quando è presente nella litosfera ad una percentuale sup a 0,01",
+    "e) Nessuna è corretta"
+  ],
+  answerIndex: 2,
+  explanation: "In geochimica la soglia usata per distinguere elementi abbondanti è tipicamente >0,1% in peso nella crosta terrestre."
+},
+{
+  id: "MC107",
+  question: "Elemento più abbondante nella crosta terrestre:",
+  options: [
+    "a) Silicio, Ferro, Potassio, Magnesio",
+    "b) Silicio, Ferro, Ossigeno, Alluminio",
+    "c) Ossigeno, Calcio, Sodio, Titanio",
+    "d) Ossigeno, Titanio, Ferro, Titanio",
+    "e) Ossigeno, Titanio, Ferro, Sodio"
+  ],
+  answerIndex: 1,
+  explanation: "I principali elementi della crosta terrestre includono Ossigeno, Silicio, Alluminio e Ferro; tra le opzioni, la B è quella che li contiene."
+}
+];
+
+    // === DOMANDE APERTE ===
+    // Struttura attesa per ogni domanda:
+    // {
+    //   id: "OE001",
+    //   prompt: "Domanda aperta...",
+    //   modelAnswer: "Risposta corretta (testo lungo)...",
+    //   tag: "Nutrizione" // opzionale
+    // }
+    const QUESTION_BANK_OE = [
+  {
+    id: "OA001",
+    question: "Cosa sono i glucidi e quanta energia apportano per grammo?",
+    modelAnswer: "I glucidi (o carboidrati) sono composti organici ternari formati da carbonio, idrogeno e ossigeno. Costituiscono la principale fonte di energia di pronto utilizzo per l'organismo (funzione energetica) e partecipano alla costruzione di alcune strutture cellulari. Apporto Energetico: Forniscono 4 kcal per grammo."
+  },
+  {
+    id: "OA002",
+    question: "Cosa sono i lipidi e quanta energia apportano per grammo?",
+    modelAnswer: "I lipidi (o grassi) sono composti ternari (C, H, O) insolubili in acqua (idrofobi). Fungono da principale riserva energetica dell'organismo, costituiscono le membrane cellulari (funzione plastica) e veicolano le vitamine liposolubili (A, D, E, K). Apporto Energetico: Hanno la densità calorica più alta, fornendo 9 kcal per grammo."
+  },
+  {
+    id: "OA003",
+    question: "Cosa sono i protidi e quanta energia apportano per grammo?",
+    modelAnswer: "I protidi (o proteine) sono composti quaternari contenenti Azoto (N), oltre a C, H e O. Sono polimeri formati da catene di amminoacidi e svolgono primariamente una funzione plastica (costruzione e riparazione dei tessuti) e regolatrice (enzimi, ormoni, anticorpi). Apporto Energetico: Forniscono 4 kcal per grammo, ma vengono utilizzati a scopo energetico solo in casi di emergenza."
+  },
+  {
+    id: "OA004",
+    question: "Qual è il contributo energetico dell’alcol etilico?",
+    modelAnswer: "L'alcol etilico non è considerato un nutriente poiché non svolge funzioni vitali o plastiche, ma possiede un alto valore energetico. Esso fornisce 7,1 kcal per grammo, un apporto calorico \"vuoto\" che si somma a quello dei nutrienti."
+  },
+  {
+    id: "OA005",
+    question: "Quali sono e in cosa si differenziano i macronutrienti dai micronutrienti?",
+    modelAnswer: "La distinzione si basa sulla quantità necessaria all'organismo: Macronutrienti (Glucidi, Lipidi, Protidi): Devono essere assunti in quantità elevate (grammi/giorno) e forniscono energia e materiale plastico. Micronutrienti (Vitamine, Sali Minerali): Sono richiesti in quantità minime (milligrammi o microgrammi) e non forniscono energia, ma sono essenziali per regolare i processi metabolici."
+  },
+  {
+    id: "OA006",
+    question: "Quali sono le principali funzioni assolte dai macronutrienti?",
+    modelAnswer: "Ogni macronutriente ha una specializzazione funzionale: Glucidi: Funzione energetica primaria e immediata per il sistema nervoso e i muscoli. Lipidi: Riserva energetica a lungo termine, componente strutturale delle membrane e trasporto vitaminico. Protidi: Funzione plastica (costruzione dei tessuti), regolatrice (enzimatica) e difensiva (immunitaria)."
+  },
+  {
+    id: "OA007",
+    question: "Quali sono le principali funzioni assolte dai micronutrienti (Sali Minerali)?",
+    modelAnswer: "I sali minerali, pur non fornendo calorie, sono vitali: Macroelementi (es. Calcio, Fosforo): Hanno funzione strutturale, essenziali per ossa, denti e membrane. Microelementi (es. Ferro, Iodio): Agiscono come co-fattori enzimatici e regolatori, fondamentali per il trasporto dell'ossigeno (Ferro) o per la funzione tiroidea (Iodio)."
+  },
+  {
+    id: "OA008",
+    question: "Qual è il fabbisogno giornaliero raccomandato per i macronutrienti?",
+    modelAnswer: "Una dieta equilibrata prevede indicativamente: Glucidi: 45-65% delle calorie totali (circa 4g per kg di peso). Lipidi: 25-30% delle calorie totali (0,5-1g per kg di peso ideale), con preferenza per i grassi insaturi. Protidi: 10-15% delle calorie totali (circa 0,8-1g per kg di peso corporeo), variando in base all'attività fisica e all'età."
+  },
+  {
+    id: "OA009",
+    question: "Come sono composti i principali disaccaridi?",
+    modelAnswer: "I disaccaridi nascono dall'unione di due monosaccaridi: Saccarosio (zucchero da tavola) = Glucosio + Fruttosio. Lattosio (zucchero del latte) = Glucosio + Galattosio. Maltosio (da idrolisi dell'amido) = Glucosio + Glucosio."
+  },
+  {
+    id: "OA010",
+    question: "Qual è la differenza tra Glucidi Disponibili e Non Disponibili?",
+    modelAnswer: "Disponibili: carboidrati che l'apparato digerente umano può idrolizzare e assorbire per produrre energia (es. amido, saccarosio, glucosio). Non Disponibili: carboidrati che l'uomo non può digerire (es. fibre come la cellulosa) o polialcoli poco assorbibili; non forniscono energia diretta ma regolano funzioni intestinali e metaboliche."
+  },
+  {
+    id: "OA011",
+    question: "Cosa si intende per proteina ad alto valore biologico?",
+    modelAnswer: "Il valore biologico misura la qualità di una proteina in base alla sua composizione amminoacidica. Una proteina ha un alto valore biologico quando contiene tutti gli amminoacidi essenziali nelle proporzioni ottimali per la sintesi proteica umana (tipico delle proteine animali come quelle dell'uovo o del latte)."
+  },
+  {
+    id: "OA012",
+    question: "Cosa si intende per fattore limitante?",
+    modelAnswer: "Il fattore limitante è l'amminoacido essenziale presente in quantità insufficiente in una proteina alimentare rispetto al fabbisogno. La carenza di questo singolo amminoacido blocca o limita l'utilizzo di tutti gli altri per la sintesi proteica, riducendo il valore biologico dell'alimento (es. la lisina nei cereali)."
+  },
+  {
+    id: "OA013",
+    question: "Cos’è il turnover delle proteine?",
+    modelAnswer: "È il processo dinamico di continua demolizione (catabolismo) e risintesi (anabolismo) delle proteine corporee. Le proteine vengono rinnovate con tempistiche diverse: rapide per enzimi e mucosa intestinale, più lente per proteine muscolari o strutturali."
+  },
+  {
+    id: "OA014",
+    question: "Al termine della liofilizzazione, qual è il contenuto idrico residuo?",
+    modelAnswer: "Al termine della liofilizzazione l’alimento contiene una percentuale di acqua residua molto bassa, compresa tra il 2% e il 5%, favorendo una lunga conservazione."
+  },
+  {
+    id: "OA015",
+    question: "Come agiscono i raggi U.V. sulle provitamine D?",
+    modelAnswer: "I raggi ultravioletti innescano una reazione fotochimica che trasforma provitamine (ergosterolo o 7-deidrocolesterolo) in vitamina D attiva, attraverso l’apertura dell’anello B della struttura steroidea."
+  },
+  {
+    id: "OA016",
+    question: "Qual è la differenza tra sicurezza alimentare e sicurezza nutrizionale (FAO)?",
+    modelAnswer: "La sicurezza alimentare (food security) riguarda l’accesso fisico ed economico a cibo sufficiente. La sicurezza nutrizionale richiede anche una dieta adeguata e bilanciata, servizi sanitari e pratiche di cura che garantiscano uno stato nutrizionale sano."
+  },
+  {
+    id: "OA017",
+    question: "Cosa si forma dall'acido piruvico nella fermentazione alcolica?",
+    modelAnswer: "In anaerobiosi i lieviti trasformano l’acido piruvico in etanolo (alcol etilico) e anidride carbonica (CO₂)."
+  },
+  {
+    id: "OA018",
+    question: "Cosa deriva dal catabolismo del Triptofano?",
+    modelAnswer: "Dal triptofano derivano Niacina (Vitamina B3), Serotonina e Melatonina, oltre al suo impiego nella sintesi proteica."
+  },
+  {
+    id: "OA019",
+    question: "Quali disturbi provoca l'ipervitaminosi A?",
+    modelAnswer: "Può causare nausea, danni epatici, ipertensione endocranica e teratogenicità. La calcificazione dei tessuti molli è tipica dell’ipervitaminosi D."
+  },
+  {
+    id: "OA020",
+    question: "Quale metabolismo è alterato nella malattia di Hartnup?",
+    modelAnswer: "È alterato il metabolismo/assorbimento del Triptofano, con possibili sintomi tipo pellagra per ridotta sintesi di Niacina."
+  },
+  {
+    id: "OA021",
+    question: "Quale amminoacido è diaminomonocarbossilico?",
+    modelAnswer: "La Lisina: è detta diaminomonocarbossilica perché possiede due gruppi amminici (-NH₂) e un solo gruppo carbossilico (-COOH)."
+  },
+  {
+    id: "OA022",
+    question: "Come si definisce un nutriente?",
+    modelAnswer: "In merceologia, un nutriente è una sostanza chimica semplice derivante dalla digestione dei principi nutrizionali, che l’organismo assorbe e utilizza direttamente per fini energetici, plastici o regolatori."
+  },
+  {
+    id: "OA023",
+    question: "Qual è il significato originario e scientifico di \"dieta\"?",
+    modelAnswer: "Deriva dal greco “diaita” = stile di vita/regola di vita. Scientificamente è l’insieme degli alimenti assunti abitualmente per soddisfare fabbisogni fisiologici e psicologici, non una privazione temporanea."
+  },
+  {
+    id: "OA024",
+    question: "Cosa si intende per \"zuccheraggio\" nel settore vinicolo?",
+    modelAnswer: "È l’aggiunta di saccarosio al mosto per aumentare il grado alcolico finale del vino (chaptalization)."
+  },
+  {
+    id: "OA025",
+    question: "A quale classe chimica appartengono i trigliceridi?",
+    modelAnswer: "Sono esteri: derivano dall’esterificazione tra una molecola di glicerolo e tre molecole di acidi grassi."
+  },
+  {
+    id: "OA026",
+    question: "Qual è la differenza tra additivi e coadiuvanti tecnologici?",
+    modelAnswer: "Gli additivi rimangono nel prodotto finito e vengono consumati; i coadiuvanti tecnologici si usano nel processo e vengono rimossi o restano solo in tracce tecnicamente irrilevanti."
+  },
+  {
+    id: "OA027",
+    question: "Al mattino proviamo fame o appetito?",
+    modelAnswer: "Prevalentemente appetito: desiderio selettivo e psicologico di cibo legato ad abitudini e stimoli sensoriali, mentre la fame è un bisogno fisiologico primario."
+  },
+  {
+    id: "OA028",
+    question: "I termini carboidrati, glucidi e zuccheri sono sinonimi?",
+    modelAnswer: "Nel linguaggio nutrizionale corrente sì; tecnicamente “zuccheri” spesso indica i carboidrati semplici (mono e disaccaridi)."
+  },
+  {
+    id: "OA029",
+    question: "Cosa si intende per \"bisogno\" di un nutriente?",
+    modelAnswer: "È la quantità minima di un nutriente da assumere regolarmente per mantenere la salute, prevenire carenze e garantire le funzioni fisiologiche."
+  },
+  {
+    id: "OA030",
+    question: "Cosa indica il bisogno proteico minimo?",
+    modelAnswer: "È la quantità minima di proteine necessaria a coprire le perdite obbligatorie di azoto e mantenere l’equilibrio del bilancio di azoto."
+  },
+  {
+    id: "OA031",
+    question: "Come si definisce la digeribilità di un nutriente?",
+    modelAnswer: "È il rapporto (spesso in %) tra la quantità di nutriente assorbita e la quantità totale introdotta con la dieta."
+  },
+  {
+    id: "OA032",
+    question: "Cosa si intende per malnutrizione?",
+    modelAnswer: "È uno squilibrio dello stato nutrizionale per difetto o per eccesso nell’assunzione di nutrienti."
+  },
+  {
+    id: "OA033",
+    question: "Cos’è la plicometria?",
+    modelAnswer: "È una tecnica antropometrica che misura lo spessore delle pliche cutanee con un plicometro per stimare la massa grassa."
+  },
+  {
+    id: "OA034",
+    question: "Cos’è il trasporto inverso del colesterolo?",
+    modelAnswer: "È la rimozione del colesterolo in eccesso dai tessuti periferici e il suo trasporto al fegato per metabolismo/eliminazione, mediato soprattutto dalle HDL."
+  },
+  {
+    id: "OA035",
+    question: "Cosa significa distribuzione del grasso di \"tipo ginoide\"?",
+    modelAnswer: "Accumulo adiposo prevalente su fianchi, glutei e cosce (tipica conformazione “a pera”), principalmente sottocutaneo."
+  },
+  {
+    id: "OA036",
+    question: "Quale tra i seguenti reperti NON indica un malassorbimento dei grassi?",
+    modelAnswer: "Un elevato livello di Vitamina C non è indicativo: il malassorbimento lipidico compromette soprattutto l’assorbimento delle vitamine liposolubili (A, D, E, K), non della vitamina C idrosolubile."
+  },
+  {
+    id: "OA037",
+    question: "Come si valuta la costituzione morfologica di un individuo?",
+    modelAnswer: "Considerando l’indice scelico, che mette in rapporto la lunghezza vertico-ischiatica con la statura, classificando il soggetto (longilineo/normolineo/brevilineo)."
+  },
+  {
+    id: "OA038",
+    question: "Come vengono trasportati nel sangue i triacilgliceroli (trigliceridi)?",
+    modelAnswer: "Attraverso lipoproteine: chilomicroni (grassi assorbiti dall’intestino) e VLDL (trigliceridi sintetizzati dal fegato)."
+  },
+  {
+    id: "OA039",
+    question: "Come viene calcolato il fabbisogno di energia nell’adulto?",
+    modelAnswer: "Sulla base del dispendio energetico totale: metabolismo basale + termogenesi indotta dalla dieta + attività fisica."
+  },
+  {
+    id: "OA040",
+    question: "Quali composti organici rispettano la proporzione chimica $CH_2O$?",
+    modelAnswer: "I carboidrati (glucidi), descritti dalla formula generale $C_n(H_2O)_n$."
+  },
+  {
+    id: "OA041",
+    question: "Con quali amminoacidi si coniugano gli acidi biliari?",
+    modelAnswer: "Con Taurina e Glicina."
+  },
+  {
+    id: "OA042",
+    question: "Qual è il livello di assunzione raccomandato di Iodio per gli adulti in Italia?",
+    modelAnswer: "150 μg/die."
+  },
+  {
+    id: "OA043",
+    question: "Contiene più calorie 1g di olio o 1g di zucchero?",
+    modelAnswer: "1 g di olio: i lipidi apportano 9 kcal/g, mentre lo zucchero (carboidrati) 4 kcal/g."
+  },
+  {
+    id: "OA044",
+    question: "Cosa favorisce maggiormente l’insorgenza di carie?",
+    modelAnswer: "Il consumo di zuccheri semplici (saccarosio) con contatto prolungato sui denti: i batteri producono acidi che demineralizzano lo smalto."
+  },
+  {
+    id: "OA045",
+    question: "Cosa indicano le sigle Apo-E ed Apo-B100?",
+    modelAnswer: "Specifiche apolipoproteine delle lipoproteine, importanti per riconoscimento recettoriale e metabolismo dei lipidi (es. Apo-B100 nelle LDL)."
+  },
+  {
+    id: "OA046",
+    question: "Qual è la differenza merceologica tra semola e farina?",
+    modelAnswer: "Semola: da grano duro (pasta). Farina: da grano tenero (pane e dolci)."
+  },
+  {
+    id: "OA047",
+    question: "Cosa è la lunghezza vertico-ischiatica?",
+    modelAnswer: "Distanza tra vertice del capo e piano d’appoggio degli ischi in posizione seduta (altezza busto + testa)."
+  },
+  {
+    id: "OA048",
+    question: "Cosa è l’indice scelico?",
+    modelAnswer: "Rapporto percentuale tra lunghezza vertico-ischiatica (busto) e statura totale; valuta proporzioni tra arti inferiori e busto."
+  },
+  {
+    id: "OA049",
+    question: "Da quale fattore NON dipende l’assorbimento di vitamina $B_{12}$?",
+    modelAnswer: "Non dipende dall’Acido Folico: la B12 richiede Fattore Intrinseco e integrità dell’ileo."
+  },
+  {
+    id: "OA050",
+    question: "Quale tra i cereali comuni è nativo d’America?",
+    modelAnswer: "Il Mais (Zea mays)."
+  },
+  {
+    id: "OA051",
+    question: "Qual è il fabbisogno giornaliero di vitamina D nel lattante?",
+    modelAnswer: "400 UI al giorno."
+  },
+  {
+    id: "OA052",
+    question: "Dove avviene la sintesi proteica?",
+    modelAnswer: "Nei ribosomi cellulari, dove l’mRNA viene tradotto in catene polipeptidiche."
+  },
+  {
+    id: "OA053",
+    question: "In quale tratto intestinale i grassi sono maggiormente assorbiti?",
+    modelAnswer: "Nel digiuno e nell’ileo dell’intestino tenue, dopo emulsione biliare e digestione enzimatica."
+  },
+  {
+    id: "OA054",
+    question: "Quali sono due funzioni fondamentali dei carboidrati?",
+    modelAnswer: "Energetica (energia rapida per cervello e muscoli) e precursore (scheletri carboniosi per la sintesi di altre molecole biologiche)."
+  },
+  {
+    id: "OA055",
+    question: "È corretto considerare il formaggio un alimento magro?",
+    modelAnswer: "No: i formaggi sono concentrati di grassi e proteine del latte e mantengono in genere una quota lipidica significativa."
+  },
+  {
+    id: "OA056",
+    question: "È importante la prima colazione?",
+    modelAnswer: "Sì: dovrebbe fornire circa il 20% dell’apporto calorico giornaliero, interrompendo il digiuno notturno e fornendo energia per la mattina."
+  },
+  {
+    id: "OA057",
+    question: "Perché è importante mangiare frutta?",
+    modelAnswer: "Perché apporta vitamine, minerali, fibre e fitocomposti antiossidanti con bassa densità calorica."
+  },
+  {
+    id: "OA058",
+    question: "Quali amminoacidi presentano una catena ramificata?",
+    modelAnswer: "Valina, Leucina e Isoleucina (BCAA)."
+  },
+  {
+    id: "OA059",
+    question: "Esiste un alimento completo che contiene tutti i nutrienti?",
+    modelAnswer: "No: nessun singolo alimento naturale contiene tutti i nutrienti nelle giuste proporzioni; serve una dieta varia."
+  },
+  {
+    id: "OA060",
+    question: "Qual è il termine scientifico attuale per la termogenesi alimentare?",
+    modelAnswer: "Termogenesi Indotta dalla Dieta (TID) o Azione Dinamico Specifica (ADS)."
+  },
+  {
+    id: "OA061",
+    question: "Cosa accade agli acidi grassi giunti al fegato?",
+    modelAnswer: "Possono essere ossidati per energia, convertiti in trigliceridi/fosfolipidi, oppure trasformati in corpi chetonici."
+  },
+  {
+    id: "OA062",
+    question: "Quali sono gli antigeni o allergeni alimentari più forti?",
+    modelAnswer: "Le proteine: il sistema immunitario riconosce epitopi proteici e scatena la reazione allergica."
+  },
+  {
+    id: "OA063",
+    question: "Come si ottengono gli oli vergini di oliva?",
+    modelAnswer: "Solo con procedimenti meccanici (pressione/centrifugazione), senza solventi chimici né raffinazione."
+  },
+  {
+    id: "OA064",
+    question: "Da un punto di vista nutrizionale, i carboidrati sono considerati?",
+    modelAnswer: "Nutrienti necessari: una quota alimentare è importante per il corretto funzionamento, soprattutto del sistema nervoso centrale, ed evita la chetosi."
+  },
+  {
+    id: "OA065",
+    question: "I dolci favoriscono l’insorgenza di carie dentali?",
+    modelAnswer: "Sì, ma il rischio dipende anche dall’igiene: la rimozione tempestiva dei residui riduce il rischio cariogeno."
+  },
+  {
+    id: "OA066",
+    question: "Da cosa sono costituiti i polipeptidi?",
+    modelAnswer: "Catene lineari di un numero limitato di amminoacidi (in genere meno di 50-100)."
+  },
+  {
+    id: "OA067",
+    question: "Come comportarsi con i prodotti “light”?",
+    modelAnswer: "Possono aiutare a ridurre l’apporto calorico se usati con moderazione; non vanno consumati senza controllo perché spesso inducono a mangiarne di più."
+  },
+  {
+    id: "OA068",
+    question: "Cosa definisce i prodotti biologici?",
+    modelAnswer: "Prodotti ottenuti con agricoltura che esclude pesticidi/diserbanti/fertilizzanti chimici di sintesi e adotta pratiche come rotazioni e difesa con sostanze naturali."
+  },
+  {
+    id: "OA069",
+    question: "Come si formano i \"remnants\" (residui) dei chilomicroni?",
+    modelAnswer: "Dopo cessione di trigliceridi ai tessuti tramite lipoprotein-lipasi, i chilomicroni diventano residui (remnants)."
+  },
+  {
+    id: "OA070",
+    question: "Quale tra questi alimenti NON è una buona fonte di Cromo?",
+    modelAnswer: "I formaggi."
+  },
+  {
+    id: "OA071",
+    question: "Quale alimento NON è una fonte importante di ferro per il bambino?",
+    modelAnswer: "Le verdure (ferro non-eme, meno biodisponibile rispetto al ferro eme di carne e pesce)."
+  },
+  {
+    id: "OA072",
+    question: "A cosa è dovuto il Beri-Beri?",
+    modelAnswer: "A una grave carenza di Tiamina (Vitamina B1)."
+  },
+  {
+    id: "OA073",
+    question: "In che stato si trova il calcio nel siero sanguigno?",
+    modelAnswer: "Circa il 50% è ionizzato (Ca2+) ed è la frazione biologicamente attiva; il resto è legato a proteine o complessato."
+  },
+  {
+    id: "OA074",
+    question: "Come varia il colesterolo plasmatico in base alla dieta?",
+    modelAnswer: "Tende ad aumentare con un maggiore consumo di grassi saturi, che influenzano sintesi endogena e metabolismo delle LDL."
+  },
+  {
+    id: "OA075",
+    question: "Confronto acidi grassi insaturi: latte vaccino vs latte materno.",
+    modelAnswer: "Il latte materno è più ricco di acidi grassi insaturi (e polinsaturi essenziali) rispetto al latte vaccino intero."
+  },
+  {
+    id: "OA076",
+    question: "Qual è il contenuto medio di grasso nel burro?",
+    modelAnswer: "Circa 80-82% minimo per legge; mediamente intorno a ~83 g di grassi per 100 g di prodotto."
+  },
+  {
+    id: "OA077",
+    question: "Qual è la percentuale proteica del latte vaccino intero?",
+    modelAnswer: "Circa 3,2 - 3,6% (prevalentemente caseine ~80% e sieroproteine ~20%)."
+  },
+  {
+    id: "OA078",
+    question: "Qual è il fabbisogno di vitamina C nei bambini?",
+    modelAnswer: "Mediamente tra 25 e 50 mg al giorno, variando con l’età."
+  },
+  {
+    id: "OA079",
+    question: "Qual è il fabbisogno alimentare strettamente necessario di colesterolo?",
+    modelAnswer: "Teoricamente nullo: il fegato sintetizza il colesterolo necessario; non è un nutriente essenziale."
+  },
+  {
+    id: "OA080",
+    question: "Cosa causa il favismo?",
+    modelAnswer: "Carenza ereditaria di G6PD: l’ingestione di fave (o alcuni farmaci) induce stress ossidativo e emolisi dei globuli rossi."
+  },
+  {
+    id: "OA081",
+    question: "Chimicamente, cos'è il fruttosio?",
+    modelAnswer: "È un monosaccaride chetoesoso: 6 atomi di carbonio e gruppo chetonico."
+  },
+  {
+    id: "OA082",
+    question: "Il gelato può essere considerato un alimento?",
+    modelAnswer: "Sì: può apportare proteine del latte, zuccheri e lipidi; se ben formulato può rientrare tra gli alimenti, pur essendo spesso consumato come dolce."
+  },
+  {
+    id: "OA083",
+    question: "Cos’è il glutatione?",
+    modelAnswer: "È un tripeptide (acido glutammico, cisteina, glicina) con potente funzione antiossidante e ruolo redox."
+  },
+  {
+    id: "OA084",
+    question: "Da cosa è costituito il glutine?",
+    modelAnswer: "Da un complesso proteico formato soprattutto da gliadina (viscosità) e glutelina (elasticità) quando farina e acqua vengono impastate."
+  },
+  {
+    id: "OA085",
+    question: "Qual è la funzione del tessuto adiposo bruno?",
+    modelAnswer: "Produce calore (termogenesi senza brivido) ossidando lipidi grazie a proteine disaccoppianti come UCP1."
+  },
+  {
+    id: "OA086",
+    question: "Confronto grassi saturi: Carne Bovina vs Pollo.",
+    modelAnswer: "Il grasso bovino ha in genere una quota di saturi più alta rispetto al pollo, che presenta una percentuale maggiore di mono e polinsaturi."
+  },
+  {
+    id: "OA087",
+    question: "Dove viene assorbito il Potassio (K) alimentare?",
+    modelAnswer: "Quasi completamente nell’intestino tenue, per lo più per diffusione passiva; poi viene regolato dai reni."
+  },
+  {
+    id: "OA088",
+    question: "Da cosa è caratterizzato il Kwashiorkor?",
+    modelAnswer: "Malnutrizione proteica grave con edema, ritardo di crescita, alterazioni cutanee e apatia (spesso con apporto calorico da carboidrati relativamente sufficiente)."
+  },
+  {
+    id: "OA089",
+    question: "Il latte è indicato solo per categorie fragili?",
+    modelAnswer: "No: è un alimento nutriente per tutte le età, salvo intolleranze/allergie specifiche."
+  },
+  {
+    id: "OA090",
+    question: "Come precipitano le proteine del latte (coagulazione acida)?",
+    modelAnswer: "Abbassando il pH fino al punto isoelettrico delle caseine (~4,6), perdono solubilità e precipitano formando la cagliata."
+  },
+  {
+    id: "OA091",
+    question: "Qual è il livello di assunzione raccomandato di Selenio?",
+    modelAnswer: "Circa 55 μg al giorno per l’adulto."
+  },
+  {
+    id: "OA092",
+    question: "Qual è il componente proteico principale del latte di vacca?",
+    modelAnswer: "La caseina (circa l’80% delle proteine totali)."
+  },
+  {
+    id: "OA093",
+    question: "Cosa NON causa tipicamente sindrome da malassorbimento?",
+    modelAnswer: "Un adenoma villoso intestinale, di per sé, non causa tipicamente la sindrome da malassorbimento diffusa."
+  },
+  {
+    id: "OA094",
+    question: "Qual è la percentuale di Sodio (Na+) nello spazio extracellulare?",
+    modelAnswer: "Circa il 97,6% del sodio corporeo totale si trova nello spazio extracellulare."
+  },
+  {
+    id: "OA095",
+    question: "Qual è la qualità nutrizionale del pesce surgelato?",
+    modelAnswer: "Se la catena del freddo è rispettata, è equivalente a quella del pesce fresco: la surgelazione rapida preserva bene nutrienti e qualità."
+  },
+  {
+    id: "OA096",
+    question: "Cos'è l'equilibrio dinamico del pool amminoacidico?",
+    modelAnswer: "È il bilancio continuo tra entrate (dieta e turnover proteico) e uscite (sintesi proteica e ossidazione/energia) degli amminoacidi liberi."
+  },
+  {
+    id: "OA097",
+    question: "Qual è il potere calorico fisiologico delle proteine?",
+    modelAnswer: "Circa 4 kcal/g (talvolta indicato come ~4,4 kcal/g in alcune trattazioni)."
+  },
+  {
+    id: "OA098",
+    question: "Quando il processo di pastorizzazione è considerato efficiente?",
+    modelAnswer: "Quando distrugge i microrganismi patogeni presenti (pur non sterilizzando completamente), mantenendo l’alimento sicuro."
+  },
+  {
+    id: "OA099",
+    question: "Qual è il prodotto finale del metabolismo delle purine nell’uomo?",
+    modelAnswer: "L’Acido Urico."
+  },
+  {
+    id: "OA100",
+    question: "Qual è il ruolo fisiologico principale del Cromo?",
+    modelAnswer: "Potenzia l’azione dell’insulina e contribuisce alla regolazione del metabolismo glucidico (associato al fattore di tolleranza al glucosio)."
+  },
+  {
+    id: "OA101",
+    question: "Chimicamente, come è definito il saccarosio?",
+    modelAnswer: "Il saccarosio (comune zucchero da tavola) è un disaccaride non riducente, definibile chimicamente come alfa-D-glucopiranosil-(1→2)-beta-D-fructofuranoside. È formato dalla condensazione di glucosio e fruttosio."
+  },
+  {
+    id: "OA102",
+    question: "Qual è il segno clinico precoce della carenza di Vitamina A?",
+    modelAnswer: "È l'emeralopia (cecità notturna). La vitamina A è fondamentale per la sintesi della rodopsina, necessaria per la visione in condizioni di scarsa luminosità."
+  },
+  {
+    id: "OA103",
+    question: "Cosa regola il sistema “Neuropeptide Y-Leptina”?",
+    modelAnswer: "Regola il saziamento e il bilancio energetico. La leptina (prodotta dal tessuto adiposo) segnala le riserve energetiche e inibisce il Neuropeptide Y (che stimola la fame) a livello ipotalamico."
+  },
+  {
+    id: "OA104",
+    question: "Dove si trova prevalentemente lo ione Sodio?",
+    modelAnswer: "È il principale catione extracellulare. Ha concentrazione elevata fuori dalla cellula e contribuisce a volume plasmatico, pressione osmotica e trasmissione nervosa."
+  },
+  {
+    id: "OA105",
+    question: "Qual è il tasso plasmatico normale di trigliceridi?",
+    modelAnswer: "A digiuno, in genere tra 50 e 150 mg/dl."
+  },
+  {
+    id: "OA106",
+    question: "In base a quale parametro si classificano le acque minerali?",
+    modelAnswer: "In base al residuo fisso a 180°C, cioè la quantità totale di sali minerali disciolti (minimamente mineralizzate, oligominerali, mediominerali, ricche di sali)."
+  },
+  {
+    id: "OA107",
+    question: "Quanto etanolo viene metabolizzato dalla mucosa gastrica?",
+    modelAnswer: "Circa il 20% dell’alcol ingerito viene metabolizzato nello stomaco dall’alcol-deidrogenasi gastrica, riducendo la quota che entra in circolo."
+  },
+  {
+    id: "OA108",
+    question: "In funzione di quale macronutriente varia il fabbisogno di Vitamina B6?",
+    modelAnswer: "È legato all’apporto di proteine: la vitamina B6 è coenzima in reazioni del metabolismo degli amminoacidi, quindi diete più proteiche richiedono più B6."
+  },
+  {
+    id: "OA109",
+    question: "Come varia il metabolismo basale in gravidanza?",
+    modelAnswer: "Aumenta (indicativamente 5–10%, fino a valori maggiori nel terzo trimestre) per il costo energetico di crescita fetale/placentare e per l’aumento del lavoro cardiaco e respiratorio materno."
+  },
+  {
+    id: "OA110",
+    question: "Qual è l'intervallo di temperatura pericoloso per la conservazione della carne cotta?",
+    modelAnswer: "Tra 10°C e 60°C (\"danger zone\"): in questo intervallo i batteri mesofili proliferano rapidamente; per sicurezza si mantiene sopra 60°C o si raffredda rapidamente sotto 10°C."
+  },
+  {
+    id: "OA111",
+    question: "Quale alimento è particolarmente ricco di retinolo (Vit. A)?",
+    modelAnswer: "Alimenti di origine animale ricchi di frazione grassa: latte intero e derivati, fegato e tuorlo d’uovo."
+  },
+  {
+    id: "OA112",
+    question: "In quale patologia si riscontra ipercalcemia?",
+    modelAnswer: "Nell’iperparatiroidismo: l’eccesso di PTH aumenta la calcemia (rilascio dall’osso, riassorbimento renale e assorbimento intestinale)."
+  },
+  {
+    id: "OA113",
+    question: "Quale condizione ormonale favorisce l'osteoporosi?",
+    modelAnswer: "La sindrome di Cushing: l’eccesso di cortisolo riduce l’attività degli osteoblasti e favorisce demineralizzazione ossea."
+  },
+  {
+    id: "OA114",
+    question: "In quale condizione la curva da carico di glucosio appare \"piatta\"?",
+    modelAnswer: "Tipicamente in condizioni di malassorbimento intestinale grave, in cui il glucosio viene assorbito poco e la glicemia aumenta in modo ridotto."
+  },
+  {
+    id: "OA115",
+    question: "Quali lipoproteine contengono la maggior quantità di trigliceridi?",
+    modelAnswer: "I chilomicroni: trasportano i grassi alimentari dall’intestino e sono molto ricchi di trigliceridi."
+  },
+  {
+    id: "OA116",
+    question: "Dove avviene la conversione dell'ammoniaca in urea?",
+    modelAnswer: "Nel fegato, tramite il ciclo dell’urea (Krebs-Henseleit), che detossifica l’ammoniaca."
+  },
+  {
+    id: "OA117",
+    question: "Qual è la percentuale di carboidrati in una dieta equilibrata?",
+    modelAnswer: "Indicativamente 55–60% dell’energia totale giornaliera, privilegiando carboidrati complessi."
+  },
+  {
+    id: "OA118",
+    question: "Qual è il trattamento d'elezione per l'obesità?",
+    modelAnswer: "La terapia dietetica associata all’attività fisica: deficit calorico controllato e bilanciato."
+  },
+  {
+    id: "OA119",
+    question: "Cosa si intende per biodisponibilità di un nutriente?",
+    modelAnswer: "È la frazione del nutriente che viene effettivamente assorbita, entra in circolo ed è utilizzabile (o immagazzinabile) dall’organismo, non solo quella presente nell’alimento."
+  },
+  {
+    id: "OA120",
+    question: "Cos'è la bomba di Mahler?",
+    modelAnswer: "È un calorimetro a bomba ossimetrica usato per misurare il potere calorifico superiore degli alimenti bruciandoli in ossigeno e misurando il calore prodotto."
+  },
+  {
+    id: "OA121",
+    question: "In quale condizione diminuisce la calcemia?",
+    modelAnswer: "Nel rachitismo/osteodistrofia renale: l’insufficienza renale riduce l’attivazione della vitamina D e l’assorbimento del calcio, favorendo ipocalcemia."
+  },
+  {
+    id: "OA122",
+    question: "Qual è il valore normale della calcemia sierica?",
+    modelAnswer: "Circa 8,5–10,5 mg/dl."
+  },
+  {
+    id: "OA123",
+    question: "Qual è la caratteristica distintiva della surgelazione?",
+    modelAnswer: "La formazione di microcristalli di ghiaccio grazie al raffreddamento ultrarapido, con minore danno cellulare e migliore qualità allo scongelamento."
+  },
+  {
+    id: "OA124",
+    question: "Cosa provoca la carenza di acidi grassi essenziali?",
+    modelAnswer: "La sindrome di Burr, con alterazioni cutanee (secchezza, desquamazione/eczema) e ritardi di crescita."
+  },
+  {
+    id: "OA125",
+    question: "Quale alterazione metabolica causa la carenza di Vitamina B1?",
+    modelAnswer: "Compromette le decarbossilazioni ossidative: la tiamina (TPP) è essenziale nel metabolismo dei carboidrati; in carenza si accumulano piruvato/lattato."
+  },
+  {
+    id: "OA126",
+    question: "Quale quadro clinico è causato dalla carenza di Vitamina PP?",
+    modelAnswer: "La pellagra (Dermatite, Diarrea, Demenza)."
+  },
+  {
+    id: "OA127",
+    question: "Qual è la funzione della carnitina?",
+    modelAnswer: "Trasporta gli acidi grassi a lunga catena nel mitocondrio per permettere la beta-ossidazione."
+  },
+  {
+    id: "OA128",
+    question: "Qual è la causa più frequente di orticaria acuta?",
+    modelAnswer: "L’allergia alimentare, con reazione immediata mediata da IgE e rilascio di istamina."
+  },
+  {
+    id: "OA129",
+    question: "Qual è la causa principale di anemia in gravidanza?",
+    modelAnswer: "Deficit di ferro (anemia sideropenica) per aumento del fabbisogno materno-fetale e del volume ematico."
+  },
+  {
+    id: "OA130",
+    question: "Da cosa è formata la catena della cellulosa?",
+    modelAnswer: "Da unità di beta-glucosio legate con legami β(1→4), che l’uomo non scinde con i propri enzimi digestivi."
+  },
+  {
+    id: "OA131",
+    question: "Qual è il valore normale di creatininemia?",
+    modelAnswer: "Indicativamente tra 1,0 e 1,5 mg/dl (con variazioni in base a sesso e massa muscolare); è un indice della funzione renale."
+  },
+  {
+    id: "OA132",
+    question: "Qual è la funzione principale dei glucidi?",
+    modelAnswer: "Energetica: sono il combustibile di elezione (4 kcal/g), importante soprattutto per cervello e attività muscolare intensa."
+  },
+  {
+    id: "OA133",
+    question: "Dove avviene la deconiugazione degli acidi biliari?",
+    modelAnswer: "Nell’intestino, soprattutto ileo terminale e colon, per azione della flora batterica."
+  },
+  {
+    id: "OA134",
+    question: "A cosa può essere secondaria la carenza di ferro?",
+    modelAnswer: "A scarso apporto dietetico, malassorbimento (es. celiachia), aumentato fabbisogno (gravidanza) o perdite ematiche croniche."
+  },
+  {
+    id: "OA135",
+    question: "Qual è la definizione esatta di chilocaloria (kcal)?",
+    modelAnswer: "È il calore necessario per aumentare di 1°C la temperatura di 1 kg di acqua distillata (da 14,5°C a 15,5°C) a 1 atmosfera."
+  },
+  {
+    id: "OA136",
+    question: "Come si diagnostica lo scorbuto?",
+    modelAnswer: "Si basa su quadro clinico (es. gengive sanguinanti) e conferme strumentali; può essere supportata da reperti radiografici tipici legati a difetto di collagene."
+  },
+  {
+    id: "OA137",
+    question: "In quale condizione NON è tipicamente presente la diarrea?",
+    modelAnswer: "Nell’anemia perniciosa giovanile: il quadro è soprattutto ematologico/neurologico (deficit di B12), non tipicamente diarroico."
+  },
+  {
+    id: "OA138",
+    question: "Quale fattore NON è richiesto per la digestione dei grassi?",
+    modelAnswer: "La prolinasi: è un enzima coinvolto nella digestione delle proteine, non dei lipidi."
+  },
+  {
+    id: "OA139",
+    question: "Quale caratteristica NON appartiene all'enterotossina stafilococcica?",
+    modelAnswer: "Non è sensibile al calore: l’enterotossina stafilococcica è termostabile e può causare intossicazione anche dopo cottura."
+  },
+  {
+    id: "OA140",
+    question: "Qual è il difetto metabolico nella fenilchetonuria (PKU)?",
+    modelAnswer: "Deficit di fenilalanina-idrossilasi: la fenilalanina non viene convertita in tirosina e si accumula con effetti neurotossici."
+  },
+  {
+    id: "OA141",
+    question: "Qual è la forma attiva della Vitamina D3?",
+    modelAnswer: "L’1,25-diidrossicolecalciferolo (calcitriolo)."
+  },
+  {
+    id: "OA142",
+    question: "Cosa indica la glossite atrofica di Hunter?",
+    modelAnswer: "È tipica di deficit di vitamina B12 (anemia perniciosa): lingua liscia, lucida, rossa e dolente per atrofia delle papille."
+  },
+  {
+    id: "OA143",
+    question: "Che funzione svolge la proteina leptina?",
+    modelAnswer: "Ormone anoressizzante: induce sazietà e contribuisce ad aumentare il dispendio energetico, segnalando la massa grassa all’ipotalamo."
+  },
+  {
+    id: "OA144",
+    question: "In quale metalloenzima NON è presente il Rame?",
+    modelAnswer: "Nella glutatione-perossidasi, che contiene selenio nel sito attivo."
+  },
+  {
+    id: "OA145",
+    question: "Quali amminoacidi sono coinvolti nella \"malattia delle urine a sciroppo d'acero\"?",
+    modelAnswer: "Valina, Leucina e Isoleucina (amminoacidi a catena ramificata)."
+  },
+  {
+    id: "OA146",
+    question: "Cosa provoca la mancanza genetica di ceruloplasmina?",
+    modelAnswer: "Accumulo patologico di rame con danno epatico e neurologico (quadro compatibile con morbo di Wilson)."
+  },
+  {
+    id: "OA147",
+    question: "Cosa comporta la mancanza genetica di transferrina?",
+    modelAnswer: "Grave anemia ipocromica (ferro non trasportato al midollo) con deposito di ferro nei tessuti (emosiderosi) perché il ferro non viene veicolato correttamente."
+  },
+  {
+    id: "OA148",
+    question: "La margarina è simile al burro per composizione?",
+    modelAnswer: "No: il burro è un grasso animale (latte), la margarina è un’emulsione industriale di grassi vegetali e acqua, simile solo per aspetto e consistenza."
+  },
+  {
+    id: "OA149",
+    question: "Da cosa è costituita la membrana cellulare?",
+    modelAnswer: "Da un doppio strato lipidico (fosfolipidi e colesterolo) con proteine immerse (modello a mosaico fluido) con funzioni strutturali, recettoriali e di trasporto."
+  },
+  {
+    id: "OA150",
+    question: "Qual è la migliore fonte di ferro per un lattante di 3 mesi?",
+    modelAnswer: "Il latte materno: il ferro è poco in quantità assoluta ma altamente biodisponibile grazie a componenti come la lattoferrina."
+  },
+  {
+    id: "OA151",
+    question: "Perché sono nate le Linee Guida Alimentari moderne?",
+    modelAnswer: "Per contrastare l’aumento di malattie cronico-degenerative (obesità, diabete, cardiovascolari) legate a sovralimentazione e stili di vita delle società industrializzate."
+  },
+  {
+    id: "OA152",
+    question: "Da quali precursori deriva la nicotina nelle piante?",
+    modelAnswer: "Deriva dalla biosintesi che coinvolge amminoacidi e precursori azotati (in particolare vie legate a ornitina/arginina e nicotinato), attive nelle radici del tabacco."
+  },
+  {
+    id: "OA153",
+    question: "Qual è il ruolo della pectin-esterasi nei succhi?",
+    modelAnswer: "Favorisce la precipitazione: demetila le pectine, facilitando aggregazione e sedimentazione e quindi perdita della torbidità naturale."
+  },
+  {
+    id: "OA154",
+    question: "Qual è la principale componente lipidica delle HDL?",
+    modelAnswer: "I fosfolipidi (mentre la componente maggioritaria assoluta delle HDL è proteica)."
+  },
+  {
+    id: "OA155",
+    question: "Qual è la proteina più abbondante nell’albume d’uovo?",
+    modelAnswer: "L’ovalbumina."
+  },
+  {
+    id: "OA156",
+    question: "La qualità nutrizionale della frutta fresca è dovuta a:",
+    modelAnswer: "Minerali e vitamine: la frutta è importante soprattutto per i micronutrienti, più che per l’apporto energetico."
+  },
+  {
+    id: "OA157",
+    question: "La quantità di grasso nel latte:",
+    modelAnswer: "Viene determinata con il butirrometro di Gerber: metodo standard che separa e misura volumetricamente la frazione grassa dopo trattamento chimico e centrifugazione."
+  },
+  {
+    id: "OA158",
+    question: "La quantità media giornaliera raccomandata di vitamina A per l’adulto è:",
+    modelAnswer: "600–700 microgrammi (retinolo equivalenti)."
+  },
+  {
+    id: "OA159",
+    question: "La reazione con la ninidrina è caratteristica per l’identificazione di:",
+    modelAnswer: "Aminoacidi: la ninidrina reagisce con gruppi amminici liberi producendo una colorazione caratteristica."
+  },
+  {
+    id: "OA160",
+    question: "La refrigerazione uccide tutti i batteri pericolosi che possono essere presenti negli alimenti?",
+    modelAnswer: "No: ha azione batteriostatica. Rallenta/impedisce la moltiplicazione microbica, ma non elimina necessariamente i microrganismi."
+  },
+  {
+    id: "OA161",
+    question: "La sensazione di fame:",
+    modelAnswer: "Può aumentare se vengono danneggiate aree ipotalamiche coinvolte nella sazietà (es. nucleo ventromediale), favorendo iperfagia."
+  },
+  {
+    id: "OA162",
+    question: "La sindrome del ristorante cinese può essere causata da un errore congenito del metabolismo di quale aminoacido?",
+    modelAnswer: "Acido glutammico (sensibilità al glutammato monosodico) in soggetti predisposti."
+  },
+  {
+    id: "OA163",
+    question: "La sintesi degli acidi grassi avviene:",
+    modelAnswer: "Nel citoplasma (citosol), soprattutto in fegato e tessuto adiposo."
+  },
+  {
+    id: "OA164",
+    question: "La sostanza che più potentemente provoca contrazione della cistifellea è:",
+    modelAnswer: "Colecistochinina (CCK)."
+  },
+  {
+    id: "OA165",
+    question: "La tossina botulinica:",
+    modelAnswer: "È acidoresistente e termolabile: viene inattivata dal calore (bollitura/cottura adeguata), mentre pH acido inibisce la crescita/sporulazione del batterio."
+  },
+  {
+    id: "OA166",
+    question: "La tossinfezione alimentare da Salmonelle ha un periodo di incubazione di:",
+    modelAnswer: "Indicativamente 6–24 ore (può variare in base a ceppo e carica, anche più ampio)."
+  },
+  {
+    id: "OA167",
+    question: "La vitamina D aumenta l’assorbimento del:",
+    modelAnswer: "Calcio."
+  },
+  {
+    id: "OA168",
+    question: "La vitamina C, essendo un agente riducente:",
+    modelAnswer: "Favorisce l’assorbimento del ferro non-eme riducendo Fe3+ a Fe2+."
+  },
+  {
+    id: "OA169",
+    question: "L’acido gamma-carbossiglutammico (GLA) è:",
+    modelAnswer: "Prodotto da una carbossilasi che richiede vitamina K come cofattore; è importante per l’attivazione di proteine della coagulazione (legame del Ca2+)."
+  },
+  {
+    id: "OA170",
+    question: "L’acido linoleico è un acido grasso:",
+    modelAnswer: "Polinsaturo con due doppi legami (Omega-6), essenziale."
+  },
+  {
+    id: "OA171",
+    question: "L’acido linolenico:",
+    modelAnswer: "È un acido grasso polinsaturo con tre doppi legami (Omega-3), essenziale."
+  },
+  {
+    id: "OA172",
+    question: "L’acido oleico è un acido grasso nella cui molecola sono presenti:",
+    modelAnswer: "Un doppio legame (monoinsaturo); è tipico dell’olio di oliva."
+  },
+  {
+    id: "OA173",
+    question: "L’acido urico è un catabolita di:",
+    modelAnswer: "Basi azotate puriniche (purine)."
+  },
+  {
+    id: "OA174",
+    question: "L’albumina plasmatica nell’uomo:",
+    modelAnswer: "Se scende drasticamente (es. <2 g/100 ml) può causare edema per riduzione della pressione oncotica plasmatica."
+  },
+  {
+    id: "OA175",
+    question: "L’alcalinità dell’acqua esprime la quantità di:",
+    modelAnswer: "Bicarbonati (e in parte carbonati/idrossidi) soprattutto di calcio, magnesio, sodio e potassio: indica la capacità tampone dell’acqua."
+  },
+  {
+    id: "OA176",
+    question: "L’assorbimento della vitamina K necessita della presenza di:",
+    modelAnswer: "Sali biliari (e lipidi), perché la vitamina K è liposolubile e viene assorbita in micelle."
+  },
+  {
+    id: "OA177",
+    question: "L’assorbimento di ferro degli alimenti di origine vegetale è influenzato negativamente da:",
+    modelAnswer: "Acido fitico (fitati), che forma complessi insolubili riducendo la biodisponibilità del ferro non-eme."
+  },
+  {
+    id: "OA178",
+    question: "L’assorbimento massimo del Calcio si ha quando il rapporto Ca/P nella dieta è:",
+    modelAnswer: "2:1."
+  },
+  {
+    id: "OA179",
+    question: "Le carni congelate a -18°C mantengono inalterati i loro caratteri organolettici ed il loro valore nutritivo per:",
+    modelAnswer: "Circa 8–12 mesi."
+  },
+  {
+    id: "OA180",
+    question: "Le esotossine sono di natura:",
+    modelAnswer: "Proteica."
+  },
+  {
+    id: "OA181",
+    question: "Le LDL vengono catabolizzate attraverso:",
+    modelAnswer: "Recettori specifici (recettori LDL/ApoB-E), soprattutto a livello delle cellule epatiche."
+  },
+  {
+    id: "OA182",
+    question: "Le lipoproteine a bassa densità (LDL) hanno un elevato contenuto (pari al 47%) di uno dei seguenti elementi:",
+    modelAnswer: "Colesterolo."
+  },
+  {
+    id: "OA183",
+    question: "Le seguenti affermazioni sul potassio sono vere, ECCETTO:",
+    modelAnswer: "“Per azione dei mineralcorticoidi è escreto con le urine in minore quantità” è falsa: l’aldosterone aumenta l’escrezione renale di potassio."
+  },
+  {
+    id: "OA184",
+    question: "L'esterificazione del colesterolo avviene:",
+    modelAnswer: "Nel fegato (sede centrale di gestione/assemblaggio delle lipoproteine e delle riserve di colesterolo esterificato)."
+  },
+  {
+    id: "OA185",
+    question: "L’Indice di Massa Corporea (BMI) indica obesità nell’uomo adulto se è:",
+    modelAnswer: "Superiore a 30."
+  },
+  {
+    id: "OA186",
+    question: "L’Indice di Massa Corporea (BMI) indica:",
+    modelAnswer: "Il rapporto tra peso (kg) e statura al quadrato (m²)."
+  },
+  {
+    id: "OA187",
+    question: "L’insulina:",
+    modelAnswer: "Facilita l’ingresso di glucosio (e favorisce l’utilizzo/immagazzinamento di nutrienti) soprattutto in muscolo e tessuto adiposo, con effetto anabolico."
+  },
+  {
+    id: "OA188",
+    question: "L’introduzione di 100 kcal/die in più rispetto al fabbisogno comporta:",
+    modelAnswer: "Un aumento ponderale nel tempo: 100 kcal/die × 365 = 36.500 kcal/anno, che corrisponde a diversi kg di incremento a seconda dell’equivalenza kcal/kg considerata."
+  },
+  {
+    id: "OA189",
+    question: "L’ipervitaminosi D comprende tutti i seguenti sintomi ECCETTO:",
+    modelAnswer: "Ipocalcemia: l’eccesso di vitamina D tende a causare ipercalcemia, non ipocalcemia."
+  },
+  {
+    id: "OA190",
+    question: "Lipidi e grassi sono parole che:",
+    modelAnswer: "Nel linguaggio comune vengono usate come sinonimi; in senso stretto “grassi” indica spesso i lipidi solidi a temperatura ambiente, ma l’uso interscambiabile è frequente."
+  },
+  {
+    id: "OA191",
+    question: "Lo stato di nutrizione dipende dall’interazione dell’individuo con:",
+    modelAnswer: "Molteplici fattori (dieta, genetica, metabolismo, ambiente, stile di vita): è un risultato complesso e multifattoriale."
+  },
+  {
+    id: "OA192",
+    question: "L’obesità è più frequentemente dovuta a:",
+    modelAnswer: "Iperalimentazione (surplus energetico cronico rispetto al dispendio), pur con possibili concause genetiche/ormonali."
+  },
+  {
+    id: "OA193",
+    question: "L’obesità è:",
+    modelAnswer: "Una malattia cronica complessa associata a rischi metabolici e cardiovascolari."
+  },
+  {
+    id: "OA194",
+    question: "L’olio di semi è meno grasso dell’olio di oliva?",
+    modelAnswer: "No: gli oli sono quasi totalmente trigliceridi e hanno contenuto lipidico e calorie simili; cambia soprattutto il profilo degli acidi grassi, non la “quantità di grasso”."
+  },
+  {
+    id: "OA195",
+    question: "L’osteomalacia è dovuta a:",
+    modelAnswer: "Deficienza di vitamina D, con ridotta mineralizzazione ossea nell’adulto."
+  },
+  {
+    id: "OA196",
+    question: "L’uovo è più digeribile:",
+    modelAnswer: "Leggermente bollito (alla coque): coagulazione parziale, migliore digeribilità rispetto a crudo o troppo cotto."
+  },
+  {
+    id: "OA197",
+    question: "Manifestazioni di allergia al latte vaccino possono essere:",
+    modelAnswer: "Cutanee, respiratorie e gastrointestinali, con gravità variabile fino ad anafilassi."
+  },
+  {
+    id: "OA198",
+    question: "Marmellate e confetture sono la stessa cosa?",
+    modelAnswer: "No: “marmellata” è riservata agli agrumi; per gli altri frutti si usa “confettura”, che può contenere polpa/purea e frammenti di frutto."
+  },
+  {
+    id: "OA199",
+    question: "Nei disturbi di comportamento alimentare quale è la più grave manifestazione di malnutrizione raggiungibile?",
+    modelAnswer: "Marasma: gravissima malnutrizione proteico-energetica con deperimento estremo di massa grassa e muscolare."
+  },
+  {
+    id: "OA200",
+    question: "Nel diabete pancreatico si ha aumento dei seguenti parametri plasmatici:",
+    modelAnswer: "Aumentano glicemia e, se scompensato, anche mobilizzazione lipidica con aumento di acidi grassi liberi e corpi chetonici."
+  },
+  {
+    id: "OA201",
+    question:
+      "Nel fegato di un uomo sedentario del peso di circa 70kg ed in buono stato di nutrizione quanto glicogeno è contenuto?",
+    modelAnswer:
+      "Circa 100 g. Il glicogeno è la forma di riserva dei carboidrati negli animali. Il fegato ne immagazzina una quantità limitata, circa 100 grammi, che serve a mantenere stabile la glicemia durante il digiuno notturno o tra i pasti.",
+  },
+  {
+    id: "OA202",
+    question:
+      "Nel passaggio da desossiemoglobina ad ossiemoglobina il ferro:",
+    modelAnswer:
+      "Rimane bivalente (Fe2+). L'emoglobina trasporta l'ossigeno legandolo reversibilmente al ferro del gruppo eme. In questo processo di ossigenazione (non ossidazione), il ferro deve rimanere nello stato ferroso (bivalente, Fe2+). Se si ossidasse a ferrico (Fe3+), diventerebbe metaemoglobina e non potrebbe più trasportare ossigeno.",
+  },
+  {
+    id: "OA203",
+    question:
+      "Nel soggetto sano che pratica una alimentazione normale l’escrezione giornaliera dei lipidi fecali non supera:",
+    modelAnswer:
+      "5 g/die. In condizioni fisiologiche normali, l'assorbimento dei grassi alimentari è molto efficiente (oltre il 95%). La presenza di lipidi nelle feci (steatorrea) superiore a 5-6 grammi al giorno è indice di malassorbimento lipidico.",
+  },
+  {
+    id: "OA204",
+    question:
+      "Nella cottura di verdure in abbondante acqua quale vitamina subisce maggiori perdite?",
+    modelAnswer:
+      "Acido ascorbico (Vitamina C). La Vitamina C è idrosolubile e termolabile. La bollitura in molta acqua combina due fattori negativi: la vitamina si scioglie nell'acqua di cottura (che viene buttata) e viene degradata dal calore, causando le perdite maggiori rispetto ad altre vitamine.",
+  },
+  {
+    id: "OA205",
+    question:
+      "Nella dieta dei dislipidemici quale assunzione di colesterolo con la dieta è consentita per giorno?",
+    modelAnswer:
+      "< 300 mg. Per gestire le dislipidemie (livelli alterati di grassi nel sangue) e ridurre il rischio cardiovascolare, le linee guida raccomandano di limitare l'apporto di colesterolo alimentare a meno di 300 mg al giorno (o <200 mg in casi severi), controllando il consumo di uova, formaggi grassi e carni rosse.",
+  },
+  {
+    id: "OA206",
+    question:
+      "Nella disidratazione da insufficiente apporto idrico si rilevano tutti questi sintomi ad esclusione di uno. Quale?",
+    modelAnswer:
+      "Iperpotassiemia. La disidratazione causa tipicamente un aumento della concentrazione di sodio nel sangue (ipernatriemia) per perdita di acqua libera. L'iperpotassiemia (eccesso di potassio) non è un sintomo diretto della disidratazione semplice, ma è spesso legata a insufficienza renale o acidosi.",
+  },
+  {
+    id: "OA207",
+    question: "Nella iperlipoproteinemia di tipo I si ha un aumento di:",
+    modelAnswer:
+      "Chilomicroni. Questa rara dislipidemia genetica è caratterizzata dall'incapacità di degradare i chilomicroni (le lipoproteine che trasportano i grassi alimentari dall'intestino). Di conseguenza, i chilomicroni si accumulano nel sangue, rendendo il plasma lattiginoso e aumentando enormemente i trigliceridi.",
+  },
+  {
+    id: "OA208",
+    question:
+      "Nella nostra legislazione sono consentiti nel latte i seguenti additivi conservanti:",
+    modelAnswer:
+      "Nessuna sostanza. Il latte alimentare in commercio deve essere genuino. La legislazione vieta tassativamente l'aggiunta di conservanti o additivi nel latte fresco o UHT; la sua conservazione è garantita esclusivamente dai trattamenti termici (pastorizzazione o sterilizzazione) e dalla catena del freddo.",
+  },
+  {
+    id: "OA209",
+    question:
+      "Nella piramide alimentare mediterranea quali sono gli alimenti che è consigliabile assumere giornalmente?",
+    modelAnswer:
+      "Verdure, legumi, frutta. Alla base della Piramide Mediterranea, che rappresenta il consumo quotidiano, si trovano gli alimenti di origine vegetale: frutta, verdura e cereali. Questi forniscono fibre, vitamine e carboidrati complessi necessari ogni giorno per la salute.",
+  },
+  {
+    id: "OA210",
+    question:
+      "Nella produzione dei formaggi, per la precipitazione delle caseine quale elemento minerale è indispensabile?",
+    modelAnswer:
+      "Il calcio. Il calcio gioca un ruolo strutturale fondamentale nella coagulazione del latte (presamica). Esso forma dei \"ponti\" tra le micelle di caseina, permettendo la formazione del reticolo proteico (cagliata) che intrappola i grassi e separa il siero.",
+  },
+  {
+    id: "OA211",
+    question:
+      "Nella terapia dietetica della ipertrigliceridemia sono indicate:",
+    modelAnswer:
+      "Tutte queste modificazioni. Per abbassare i trigliceridi alti, è necessario un approccio globale: ridurre gli zuccheri semplici (che il fegato trasforma in grassi), eliminare l'alcool, ridurre i grassi saturi e, se necessario, perdere peso corporeo.",
+  },
+  {
+    id: "OA212",
+    question:
+      "Nell’adattamento evolutivo dell’alimentazione umana, che cosa ha influito in maggiore e determinante misura?",
+    modelAnswer:
+      "L’avvento dell’agricoltura. La rivoluzione agricola (Neolitico) ha trasformato radicalmente la dieta umana, passando da cacciatori-raccoglitori a un'alimentazione basata su cereali e latticini. Questo ha permesso la stanzialità e la crescita demografica, ma ha anche introdotto nuove sfide nutrizionali e malattie.",
+  },
+  {
+    id: "OA213",
+    question:
+      "Nell’ambito della prevenzione cardiovascolare, come deve essere considerata la presenza del diabete di tipo 2?",
+    modelAnswer:
+      "Una condizione di rischio paragonabile alla presenza di segni di malattia vascolare. Il diabete di tipo 2 è considerato un \"equivalente di rischio cardiovascolare\". Significa che un paziente diabetico senza precedenti infarti ha lo stesso rischio di averne uno rispetto a un paziente non diabetico che ha già avuto un evento cardiovascolare.",
+  },
+  {
+    id: "OA214",
+    question:
+      "Nell’inedia da diminuita ingestione di alimenti o secondaria ad anoressia psichica si rileva:",
+    modelAnswer:
+      "Chetonemia aumentata. In assenza di cibo (inedia), il corpo esaurisce le scorte di glucosio e inizia a bruciare i grassi in modo massiccio per produrre energia. Questo processo produce corpi chetonici come scarto metabolico, aumentandone la concentrazione nel sangue (chetonemia).",
+  },
+  {
+    id: "OA215",
+    question:
+      "Nell’obesità in assenza di cause chiaramente organiche, qual è la causa che più frequentemente determina l’esagerata introduzione di cibo?",
+    modelAnswer:
+      "Ansia e depressione. Spesso l'iperalimentazione ha radici psicologiche. Il cibo viene utilizzato come meccanismo di compensazione emotiva (comfort food) per alleviare stati di ansia, depressione o stress, portando a un introito calorico eccessivo scollegato dalla fame fisiologica.",
+  },
+  {
+    id: "OA216",
+    question:
+      "Nell’uomo l’acido urico proviene dal metabolismo di quali sostanze?",
+    modelAnswer:
+      "Basi puriniche. L'acido urico è il prodotto di scarto derivante dalla degradazione delle purine (adenina e guanina), che si trovano negli acidi nucleici delle cellule animali e vegetali. Una dieta ricca di purine (es. frattaglie, acciughe) aumenta la produzione di acido urico.",
+  },
+  {
+    id: "OA217",
+    question:
+      "Oltre agli eccessi o squilibri alimentari, quali fattori entrano in gioco nel determinismo delle più comuni patologie cronico-degenerative?",
+    modelAnswer:
+      "Tutte le condizioni sopraindicate. Le malattie croniche (obesità, diabete, cancro) sono multifattoriali. Oltre alla dieta, concorrono in modo determinante la predisposizione genetica, lo stile di vita (sedentarietà, fumo, stress) e fattori ambientali, creando un quadro di rischio complesso.",
+  },
+  {
+    id: "OA218",
+    question:
+      "Per azione della beta-amilasi su una catena di amido si ottengono:",
+    modelAnswer:
+      "Unità di maltosio. La beta-amilasi è un enzima che \"taglia\" la lunga catena dell'amido partendo dalle estremità, staccando unità composte da due molecole di glucosio. Queste unità disaccaridiche prendono il nome di maltosio.",
+  },
+  {
+    id: "OA219",
+    question:
+      "Per dimagrire bisogna abolire il consumo di pane e pasta?",
+    modelAnswer:
+      "No, purché il loro consumo non superi il 50-55% delle calorie totali. I carboidrati complessi (come pane e pasta) sono la base della dieta e non vanno eliminati. È la quantità totale di calorie che determina il peso: i carboidrati dovrebbero coprire il 45-60% dell'energia giornaliera, ma in porzioni controllate per evitare surplus calorico.",
+  },
+  {
+    id: "OA220",
+    question: "Per il bambino gli aminoacidi essenziali sono:",
+    modelAnswer:
+      "Dieci. Mentre per l'adulto gli aminoacidi essenziali sono 9, nel bambino in fase di crescita rapida ne servono di più. In particolare, l'Arginina e l'Istidina diventano essenziali perché l'organismo non riesce a sintetizzarne quantità sufficienti a sostenere lo sviluppo.",
+  },
+  {
+    id: "OA221",
+    question:
+      "Per il gruppo di alimenti \"latte e derivati\" quante porzioni sono consigliate giornalmente?",
+    modelAnswer:
+      "1-2 porzioni/die. Le linee guida nutrizionali raccomandano un consumo moderato di latticini (latte, yogurt, formaggi) per garantire l'apporto di calcio senza eccedere in grassi saturi e colesterolo. Solitamente si consigliano 1-2 porzioni al giorno per l'adulto medio.",
+  },
+  {
+    id: "OA222",
+    question:
+      "Per la peculiarità degli apporti nutritivi, quante porzioni di ortaggi e frutta dovrebbero essere consumate giornalmente?",
+    modelAnswer:
+      "3-5 porzioni/die. Frutta e verdura sono ricche di vitamine, minerali e fibre protettive. Le raccomandazioni internazionali (come quelle dell'OMS e la Piramide Alimentare) suggeriscono di consumarne almeno 5 porzioni al giorno (la regola del \"Five a day\") per prevenire malattie croniche.",
+  },
+  {
+    id: "OA223",
+    question: "Per la preparazione degli ortaggi è preferibile:",
+    modelAnswer:
+      "La cottura a vapore. La cottura a vapore è il metodo che preserva meglio i nutrienti idrosolubili (come la vitamina C) e i sali minerali, che andrebbero persi nell'acqua di bollitura. Evita inoltre l'uso di grassi aggiunti e mantiene meglio il sapore e la consistenza delle verdure.",
+  },
+  {
+    id: "OA224",
+    question: "Per quanto riguarda le calorie contenute negli alimenti:",
+    modelAnswer:
+      "Carboidrati e proteine forniscono la stessa quantità di calorie. Dal punto di vista energetico, carboidrati e proteine sono equivalenti: entrambi forniscono circa 4 kcal per grammo. I grassi, invece, sono molto più densi energeticamente, fornendo 9 kcal per grammo.",
+  },
+  {
+    id: "OA225",
+    question:
+      "Perché alcune vitamine liposolubili danno fenomeni di tossicità da iperdosaggio?",
+    modelAnswer:
+      "Per la loro natura lipofila che le fa accumulare nei depositi adiposi e nel fegato. A differenza delle idrosolubili che vengono escrete facilmente, le vitamine A, D, E e K tendono a creare riserve nell'organismo; un'assunzione eccessiva satura la capacità di stoccaggio e porta a tossicità (ipervitaminosi) difficile da smaltire rapidamente.",
+  },
+  {
+    id: "OA226",
+    question:
+      "Perché ritieni che sia importante lavarsi le mani prima di manipolare gli alimenti?",
+    modelAnswer:
+      "Per ridurre i rischi di contaminazione degli alimenti ad opera di germi presenti sulle mani. Le mani sono il principale veicolo di trasmissione oro-fecale e di cross-contaminazione; una corretta igiene interrompe la catena di trasmissione di patogeni (come Salmonella o E. coli) verso il cibo.",
+  },
+  {
+    id: "OA227",
+    question: "Perché sale e zucchero garantiscono la conservazione degli alimenti?",
+    modelAnswer:
+      "Perché, sottraendo l’acqua all’alimento tramite pressione osmotica, rendono impossibile l’attività microbica. Entrambi i soluti legano l'acqua libera, riducendo l'attività dell'acqua (Aw) al di sotto del limite minimo necessario ai batteri per sopravvivere e riprodursi.",
+  },
+  {
+    id: "OA228",
+    question:
+      "Porre in commercio olio di semi per olio di oliva, oppure surrogato di caffè per caffè, che tipo di frode è?",
+    modelAnswer:
+      "È una frode o falsificazione propriamente detta. Si tratta di una frode commerciale in cui un prodotto di pregio viene sostituito integralmente o parzialmente con uno di valore e qualità inferiori, ingannando il consumatore sulla natura e l'origine della merce.",
+  },
+  {
+    id: "OA229",
+    question: "Quale alimento evitare per perdere peso?",
+    modelAnswer:
+      "Nessuno, tutti gli alimenti vanno mangiati con moderazione. La scienza della nutrizione conferma che non esistono cibi \"buoni\" o \"cattivi\" in assoluto, ma solo quantità adeguate o eccessive rispetto al fabbisogno energetico e allo stile di vita dell'individuo.",
+  },
+  {
+    id: "OA230",
+    question: "Quale altro metallo, oltre al ferro, è presente nella citocromossidasi?",
+    modelAnswer:
+      "Cu (Rame). Questo enzima fondamentale della catena respiratoria mitocondriale utilizza centri metallici costituiti sia da gruppi eme (contenenti ferro) che da ioni rame per catalizzare il trasferimento finale di elettroni all'ossigeno.",
+  },
+  {
+    id: "OA231",
+    question: "Quale aminoacido, tra quelli sottoelencati, non è considerato essenziale?",
+    modelAnswer:
+      "Glicina. È un aminoacido che l'organismo umano è in grado di sintetizzare autonomamente (biosintesi endogena) a partire da altri precursori, a differenza degli aminoacidi essenziali (come lisina o leucina) che devono essere introdotti obbligatoriamente con la dieta.",
+  },
+  {
+    id: "OA232",
+    question: "Quale condimento riduce la concentrazione serica di LDL ma non di HDL?",
+    modelAnswer:
+      "Nessuno dei condimenti sopra indicati (nel contesto originale del quiz). Biochimicamente, i grassi saturi tendono ad alzare il colesterolo totale (LDL e HDL), mentre i monoinsaturi (come l'olio d'oliva) migliorano il profilo lipidico abbassando le LDL senza intaccare significativamente le HDL protettive.",
+  },
+  {
+    id: "OA233",
+    question: "Quale contenuto alcolico ha una lattina di birra (standard 330ml)?",
+    modelAnswer:
+      "12,2 g (equivalente a circa 1 Unità Alcolica). Considerando una gradazione media del 4,5-5% vol e la densità dell'alcol (circa 0,79 g/ml), una lattina standard apporta la quantità di etanolo definita come unità base per la valutazione del consumo.",
+  },
+  {
+    id: "OA234",
+    question: "Quale deficit enzimatico è responsabile della forma classica di galattosemia?",
+    modelAnswer:
+      "Galattosio-1-fosfato uridiltransferasi (GALT). La mancanza di questo enzima impedisce la corretta metabolizzazione del galattosio (derivato dal lattosio), portando all'accumulo di metaboliti tossici per fegato e cervello.",
+  },
+  {
+    id: "OA235",
+    question: "Quale dei seguenti acidi grassi a 18 atomi di carbonio non contiene alcun doppio legame?",
+    modelAnswer:
+      "Acido stearico. È un tipico acido grasso saturo a catena lunga (C18:0) presente nei grassi animali solidi; la sua struttura è lineare e priva di insaturazioni, a differenza dell'acido oleico (C18:1) o linoleico (C18:2).",
+  },
+  {
+    id: "OA236",
+    question:
+      "Quale dei seguenti alimenti grassi ha il maggior contenuto in trigliceridi contenenti acidi grassi a corta catena?",
+    modelAnswer:
+      "Il burro. È caratterizzato da una presenza significativa di acidi grassi a catena corta (come l'acido butirrico C4 e caproico C6), che lo rendono più digeribile rispetto ad altri grassi animali composti prevalentemente da catene lunghe.",
+  },
+  {
+    id: "OA237",
+    question: "Quale dei seguenti alimenti ha il maggior contenuto di acqua?",
+    modelAnswer:
+      "Latte. È composto per circa l'87-88% da acqua, che funge da solvente per zuccheri (lattosio) e sali minerali, e da fase disperdente per le proteine colloidali e l'emulsione di grassi.",
+  },
+  {
+    id: "OA238",
+    question: "Quale dei seguenti alimenti ha il maggior contenuto di sodio?",
+    modelAnswer:
+      "Prosciutto. Essendo un prodotto di salumeria, subisce un processo di stagionatura che richiede l'uso di sale (cloruro di sodio) per la disidratazione e la conservazione, risultando molto più ricco di sodio rispetto ad alimenti freschi.",
+  },
+  {
+    id: "OA239",
+    question:
+      "Quale dei seguenti alimenti non è digerito normalmente nel deficit congenito di lattasi?",
+    modelAnswer:
+      "Yogurt. Sebbene i batteri lattici presenti nello yogurt (lactobacillus) aiutino a scindere parte del lattosio rendendolo più tollerabile, il prodotto contiene comunque lattosio residuo che, in caso di deficit enzimatico congenito totale, non può essere digerito dall'organismo.",
+  },
+  {
+    id: "OA240",
+    question:
+      "Quale dei seguenti aminoacidi non appartiene al gruppo degli aminoacidi essenziali?",
+    modelAnswer:
+      "Alanina. È un aminoacido non essenziale poiché il nostro corpo può sintetizzarlo a partire dal piruvato tramite transaminazione, quindi non è vincolante la sua assunzione dietetica.",
+  },
+  {
+    id: "OA241",
+    question: "Quale dei seguenti aminoacidi non è essenziale nel neonato e nel bambino?",
+    modelAnswer:
+      "Cistina (Nota: è semi-essenziale, derivato dalla metionina). La cistina (dimero della cisteina) può essere prodotta dall'organismo se vi è sufficiente metionina; diventa essenziale solo se l'apporto di metionina è insufficiente o in particolari condizioni patologiche.",
+  },
+  {
+    id: "OA242",
+    question: "Quale dei seguenti composti è considerato “corpo chetonico”?",
+    modelAnswer:
+      "Acido beta-idrossibutirrico. Insieme all'acetone e all'acetoacetato, costituisce i corpi chetonici prodotti dal fegato durante il digiuno prolungato o in carenza di carboidrati, utilizzabili come carburante alternativo da cervello e muscoli.",
+  },
+  {
+    id: "OA243",
+    question: "Quale dei seguenti composti non è un disaccaride?",
+    modelAnswer:
+      "Raffinosio (è un trisaccaride). È composto da tre unità monosaccaridiche (galattosio, glucosio, fruttosio), differenziandosi dai disaccaridi classici come saccarosio o lattosio che ne contengono solo due.",
+  },
+  {
+    id: "OA244",
+    question: "Quale dei seguenti composti può agire da coenzima nelle transaminasi?",
+    modelAnswer:
+      "Piridossamina (forma della Vitamina B6). Le forme attive della vitamina B6 (fosfato di piridossale/piridossamina) sono cofattori indispensabili per gli enzimi che gestiscono il metabolismo degli aminoacidi.",
+  },
+  {
+    id: "OA245",
+    question: "Quale dei seguenti esteri ha l’odore tipico dell’ananas?",
+    modelAnswer:
+      "Ottanoato di metile. Gli esteri sono composti volatili responsabili degli aromi di frutta; nello specifico, l'ottanoato di metile è la molecola chiave che conferisce la nota olfattiva caratteristica dell'ananas.",
+  },
+  {
+    id: "OA246",
+    question: "Quale dei seguenti esteri ha l’odore tipico dell’arancia?",
+    modelAnswer:
+      "Acetato di n-ottile. È l'estere utilizzato in ambito alimentare e cosmetico per riprodurre l'aroma fresco e agrumato tipico dell'arancia.",
+  },
+  {
+    id: "OA247",
+    question:
+      "Quale dei seguenti principi alimentari e nutritivi fornisce la maggior quantità di energia per grammo?",
+    modelAnswer:
+      "Lipidi (9 kcal/g). I grassi hanno una densità energetica più che doppia rispetto a proteine e carboidrati (che forniscono 4 kcal/g), rendendoli la forma di stoccaggio energetico più efficiente per l'organismo.",
+  },
+  {
+    id: "OA248",
+    question: "Quale delle seguenti affermazioni è falsa?",
+    modelAnswer:
+      "La pastorizzazione distrugge le spore dei batteri proteolitici (Falso). La pastorizzazione è un trattamento termico blando (<100°C) efficace sulle forme vegetative dei batteri, ma non sufficiente a distruggere le spore resistenti, per le quali è necessaria la sterilizzazione.",
+  },
+  {
+    id: "OA249",
+    question:
+      "Quale delle seguenti condizioni inibisce il rilascio dell’ormone antidiuretico (ADH)?",
+    modelAnswer:
+      "Alcool. L'etanolo agisce sull'ipofisi inibendo la secrezione di vasopressina (ADH); questo riduce il riassorbimento renale di acqua e causa l'aumento della diuresi tipico dell'assunzione alcolica.",
+  },
+  {
+    id: "OA250",
+    question:
+      "Quale delle seguenti coppie di acidi grassi è costituita dai due principali acidi grassi polinsaturi?",
+    modelAnswer:
+      "Linoleico e arachidonico (serie Omega-6). L'acido linoleico è un acido grasso essenziale capostipite della serie Omega-6, mentre l'arachidonico è il suo principale derivato metabolico a lunga catena.",
+  },
+  {
+    id: "OA251",
+    question:
+      "Quale delle seguenti funzioni non è propria della cobalamina (Vit. B12)?",
+    modelAnswer:
+      "Tutte (le funzioni elencate nel test originale evidentemente non corrispondevano). La Vitamina B12 è essenziale per la sintesi del DNA, la formazione dei globuli rossi e il mantenimento della mielina nervosa; se la risposta è \"tutte\", implica che le opzioni fornite erano tutte errate o descrivevano funzioni non pertinenti.",
+  },
+  {
+    id: "OA252",
+    question:
+      "Quale delle seguenti immunoglobuline è da correlare con una manifestazione allergica?",
+    modelAnswer:
+      "IgE. Le Immunoglobuline E sono gli anticorpi specifici che mediano le reazioni di ipersensibilità immediata (allergie), legandosi ai mastociti e provocando il rilascio di istamina.",
+  },
+  {
+    id: "OA253",
+    question: "Quale delle seguenti modalità di interazione Vitamine-Farmaci è falsa?",
+    modelAnswer:
+      "Incremento della biosintesi da precursori naturali. I farmaci possono causare malassorbimento o aumento dell'escrezione delle vitamine, ma non sono noti per stimolare l'organismo a sintetizzarne di più dai precursori naturali.",
+  },
+  {
+    id: "OA254",
+    question: "Quale delle seguenti molecole è di natura polipeptidica?",
+    modelAnswer:
+      "Collagene. È una proteina strutturale fibrosa composta da lunghe catene di aminoacidi (polipeptidi) avvolte a tripla elica, fondamentale per la resistenza meccanica dei tessuti connettivi.",
+  },
+  {
+    id: "OA255",
+    question: "Quale delle seguenti molecole è il materiale di partenza della glicolisi anaerobica?",
+    modelAnswer:
+      "Glucosio. È il monosaccaride substrato universale che viene degradato nel citoplasma cellulare, in assenza di ossigeno, per produrre ATP e piruvato (poi convertito in lattato).",
+  },
+  {
+    id: "OA256",
+    question: "Quale delle seguenti molecole è prodotta durante il Ciclo di Krebs?",
+    modelAnswer:
+      "Anidride carbonica (CO2). Durante le reazioni di decarbossilazione ossidativa nel ciclo dell'acido citrico, gli atomi di carbonio provenienti dai nutrienti vengono rilasciati sotto forma di CO2, scarto metabolico della respirazione cellulare.",
+  },
+  {
+    id: "OA257",
+    question: "Quale delle seguenti sostanze edulcoranti fornisce energia?",
+    modelAnswer:
+      "Saccarosio. A differenza degli edulcoranti intensivi (come l'aspartame o la saccarina) che hanno apporto calorico nullo o trascurabile, il saccarosio è un carboidrato che viene metabolizzato fornendo circa 4 kcal/g.",
+  },
+  {
+    id: "OA258",
+    question: "Quale delle seguenti vitamine viene sintetizzata nel fegato?",
+    modelAnswer:
+      "Nessuna di quelle indicate (nel contesto delle opzioni fornite). Le vitamine sono definite nutrienti essenziali proprio perché l'organismo umano non è in grado di sintetizzarle de novo (con poche eccezioni parziali che non riguardano la sintesi epatica primaria).",
+  },
+  {
+    id: "OA259",
+    question:
+      "Quale destino metabolico ha l’alcool se in eccesso rispetto al 10% dell’apporto energetico giornaliero?",
+    modelAnswer:
+      "Trasformazione in trigliceridi (lipogenesi epatica). Quando l'apporto supera la capacità ossidativa del fegato, l'etanolo viene convertito in acidi grassi, favorendo la steatosi epatica (fegato grasso) e l'ipertrigliceridemia.",
+  },
+  {
+    id: "OA260",
+    question: "Quale di queste affermazioni è vera?",
+    modelAnswer:
+      "Ridotti consumi di sale possono prevenire l’ipertensione arteriosa. Il sodio trattiene liquidi aumentando la volemia e la pressione sanguigna; limitarne l'assunzione è una strategia preventiva primaria raccomandata dalle linee guida nutrizionali.",
+  },
+  {
+    id: "OA261",
+    question: "Quale di queste vitamine è costituita dall’acido pteroilglutammico?",
+    modelAnswer:
+      "Acido folico. La struttura chimica della folacina (vitamina B9) è composta da un nucleo pteridinico, acido para-aminobenzoico e acido glutammico; da qui il nome chimico acido pteroilglutammico.",
+  },
+  {
+    id: "OA262",
+    question: "Quale di queste vitamine non fa parte del gruppo degli idrosolubili?",
+    modelAnswer:
+      "Retinolo (Vitamina A, liposolubile). Il retinolo appartiene alla classe delle vitamine che si sciolgono nei grassi (liposolubili), a differenza delle vitamine B e C che sono solubili in acqua.",
+  },
+  {
+    id: "OA263",
+    question: "Quale di questi acidi grassi è costituito da soli due atomi di carbonio?",
+    modelAnswer:
+      "Acido acetico. È un acido grasso a catena cortissima (formula CH3COOH), che rappresenta un importante intermedio metabolico e prodotto di fermentazione.",
+  },
+  {
+    id: "OA264",
+    question: "Quale di questi alimenti è particolarmente ricco di calcio?",
+    modelAnswer:
+      "Formaggio. I prodotti lattiero-caseari, e in particolare i formaggi stagionati, concentrano i nutrienti del latte risultando la fonte alimentare più biodisponibile e ricca di calcio per la struttura ossea.",
+  },
+  {
+    id: "OA265",
+    question: "Quale di questi cereali ha mediamente il più elevato contenuto di cellulosa?",
+    modelAnswer:
+      "Farina integrale di frumento. Contenendo la crusca esterna del chicco (che viene invece rimossa nelle farine raffinate), la farina integrale ha la percentuale più alta di fibra insolubile, costituita principalmente da cellulosa.",
+  },
+  {
+    id: "OA266",
+    question: "Quale di questi aminoacidi è diamino-monocarbossilico?",
+    modelAnswer:
+      "Lisina. Chimicamente è un aminoacido basico perché possiede due gruppi amminici (-NH2) e un solo gruppo acido carbossilico (-COOH) nella sua struttura molecolare.",
+  },
+  {
+    id: "OA267",
+    question: "Quale di questi enzimi non concorre all’attività digestiva delle proteine?",
+    modelAnswer:
+      "Lipasi (digerisce i lipidi). La lipasi è l'enzima specifico per l'idrolisi dei trigliceridi (grassi), mentre la digestione proteica è affidata alle proteasi come pepsina e tripsina.",
+  },
+  {
+    id: "OA268",
+    question: "Quale di questi fattori non influenza il metabolismo energetico?",
+    modelAnswer:
+      "Attività mentale. Sebbene il cervello consumi glucosio, l'impegno intellettuale non aumenta il dispendio energetico totale del corpo in modo significativo quanto fattori come l'attività fisica, l'età o la massa corporea.",
+  },
+  {
+    id: "OA269",
+    question: "Quale di questi glucidi ha il ruolo più importante nello sviluppo delle carie?",
+    modelAnswer:
+      "Saccarosio. È lo zucchero fermentabile preferito dai batteri cariogeni della bocca, che lo trasformano in acidi organici in grado di demineralizzare lo smalto dentale.",
+  },
+  {
+    id: "OA270",
+    question: "Quale è il limite inferiore della norma per la soglia renale di glucosio?",
+    modelAnswer:
+      "1,6 g/l (o 160 mg/dl). È la concentrazione massima di glucosio nel sangue che i reni riescono a trattenere; superata questa soglia, il glucosio \"trabocca\" nelle urine causando glicosuria.",
+  },
+  {
+    id: "OA271",
+    question: "Quale è il miglior metodo per controllare le mosche?",
+    modelAnswer:
+      "Apparecchi per elettrocuzione delle mosche. Nelle industrie alimentari sono il metodo preferito perché eliminano gli insetti fisicamente (tramite griglie UV elettrificate) senza disperdere sostanze chimiche insetticide nell'ambiente di lavorazione.",
+  },
+  {
+    id: "OA272",
+    question: "Quale è il pH ottimale per l’attività della pepsina?",
+    modelAnswer:
+      "2 (ambiente acido). La pepsina è un enzima dello stomaco che richiede un ambiente fortemente acido (garantito dall'acido cloridrico) per attivarsi e digerire le proteine.",
+  },
+  {
+    id: "OA273",
+    question: "Quale è il pH ottimale per l’attività della tripsina?",
+    modelAnswer:
+      "Tra 7,5 e 8 (ambiente basico/neutro). La tripsina opera nell'intestino tenue, dove il pH acido proveniente dallo stomaco viene neutralizzato dai bicarbonati pancreatici, creando l'ambiente alcalino necessario al suo funzionamento.",
+  },
+  {
+    id: "OA274",
+    question: "Quale è il prodotto della ossidazione in C1 del glucosio?",
+    modelAnswer:
+      "Acido gluconico. È un acido aldònico che si forma quando il gruppo aldeidico sul carbonio 1 del glucosio viene ossidato a gruppo carbossilico.",
+  },
+  {
+    id: "OA275",
+    question: "Quale è il prodotto della ossidazione in C6 del glucosio?",
+    modelAnswer:
+      "Acido glucuronico. È un acido uronico derivante dall'ossidazione del gruppo alcolico primario sul carbonio 6, fondamentale per i processi di disintossicazione epatica.",
+  },
+  {
+    id: "OA276",
+    question:
+      "Quale è il quantitativo di acqua da assumere giornalmente per un adulto secondo le RDA?",
+    modelAnswer:
+      "1,5 ml/kcal (oppure riferito come 1,5-2 litri standard). Il fabbisogno idrico è strettamente correlato al dispendio energetico; la raccomandazione standard è di assumere 1-1,5 ml di acqua per ogni caloria spesa per mantenere l'equilibrio idrico.",
+  },
+  {
+    id: "OA277",
+    question: "Quale è il ruolo principale della lipoprotein-lipasi (LPL)?",
+    modelAnswer:
+      "Idrolizzare i trigliceridi delle VLDL e dei chilomicroni. Questo enzima, situato sui capillari, \"scarica\" i grassi trasportati dalle lipoproteine nel sangue permettendo ai tessuti (come muscoli e tessuto adiposo) di assorbire gli acidi grassi.",
+  },
+  {
+    id: "OA278",
+    question:
+      "Quale è il significato dei livelli raccomandati di energia e nutrienti nei LARN?",
+    modelAnswer:
+      "Copertura dei bisogni del 97,5% della popolazione. I Livelli di Assunzione di Riferimento sono calcolati statisticamente per coprire le necessità nutrizionali della quasi totalità degli individui sani in un gruppo di popolazione, garantendo un margine di sicurezza.",
+  },
+  {
+    id: "OA279",
+    question: "Quale è la caratteristica degli alimenti funzionali?",
+    modelAnswer:
+      "Promuovere effetti fisiologici potenzialmente favorevoli per la salute. Secondo la definizione scientifica, un alimento è funzionale se dimostra di avere un effetto benefico su una o più funzioni dell'organismo (es. probiotici, steroli) che va oltre il semplice apporto nutrizionale di base.",
+  },
+  {
+    id: "OA280",
+    question: "Qual è la causa di iperchilomicronemia?",
+    modelAnswer:
+      "Un deficit di lipoproteinlipasi (LPL). La LPL è l'enzima chiave situato sull'endotelio capillare che idrolizza i trigliceridi trasportati dai chilomicroni; la sua assenza impedisce lo smaltimento di queste lipoproteine, causando il loro massiccio accumulo nel sangue.",
+  },
+  {
+    id: "OA281",
+    question: "Qual è la causa più frequente di ipercolesterolemia secondaria?",
+    modelAnswer:
+      "L’ipotiroidismo. Gli ormoni tiroidei regolano l'espressione dei recettori per le LDL sul fegato; in caso di ipotiroidismo, il numero di recettori diminuisce, riducendo la clearance (pulizia) del colesterolo LDL dal sangue.",
+  },
+  {
+    id: "OA282",
+    question:
+      "Qual è la classe lipoproteica che maggiormente influenza la colesterolemia totale?",
+    modelAnswer:
+      "LDL (Low Density Lipoprotein). Rappresentano la frazione principale di trasporto del colesterolo (circa il 60-70% del totale) dai tessuti epatici alla periferia; pertanto, le variazioni dei loro livelli impattano direttamente sul valore del colesterolo totale.",
+  },
+  {
+    id: "OA283",
+    question: "Qual è la densità della massa magra nell’uomo?",
+    modelAnswer:
+      "1,100 kg/l (o g/cm³). La massa magra (muscoli, ossa, organi) è più densa dell'acqua e decisamente più densa della massa grassa (circa 0,900 kg/l), motivo per cui a parità di peso un soggetto muscoloso ha un volume minore.",
+  },
+  {
+    id: "OA284",
+    question:
+      "Qual è la dose giornaliera di alcool ritenuta non pericolosa per lo sviluppo di epatopatia nel sesso femminile?",
+    modelAnswer:
+      "20 grammi. Le donne possiedono una minore quantità dell'enzima alcool-deidrogenasi gastrica e un volume di distribuzione inferiore rispetto agli uomini, risultando più suscettibili ai danni epatici anche a dosi moderate.",
+  },
+  {
+    id: "OA285",
+    question:
+      "Qual è la modalità di trasmissione ereditaria della ipercolesterolemia familiare?",
+    modelAnswer:
+      "Autosomica codominante. Significa che la malattia si manifesta anche negli eterozigoti (un solo allele mutato), ma la forma omozigote (due alleli mutati) presenta un fenotipo clinico molto più grave e precoce.",
+  },
+  {
+    id: "OA286",
+    question:
+      "Qual è la temperatura più sicura per conservare gli alimenti contenenti carne, uova e latte?",
+    modelAnswer:
+      "5°C (o inferiore). Mantenere la catena del freddo sotto questa soglia è fondamentale per inibire la proliferazione batterica (es. Salmonelle o Stafilococchi) che avviene rapidamente a temperature ambiente.",
+  },
+  {
+    id: "OA287",
+    question: "Qual è l’enzima selettivamente impegnato nella digestione del lattosio?",
+    modelAnswer:
+      "Lattasi. È una beta-galattosidasi presente sull'orletto a spazzola degli enterociti che scinde specificamente il legame glicosidico del lattosio nei suoi due monosaccaridi costituenti: glucosio e galattosio.",
+  },
+  {
+    id: "OA288",
+    question:
+      "Qual è, in condizioni normali e nell’uomo, il consumo di glucosio da parte del tessuto cerebrale?",
+    modelAnswer:
+      "6 g/h. Il cervello è un organo strettamente glucosio-dipendente; pur rappresentando solo il 2% del peso corporeo, consuma una quantità sproporzionata di glucosio (circa 120-140g al giorno) per mantenere le funzioni neurali.",
+  },
+  {
+    id: "OA289",
+    question:
+      "Qual è, in condizioni normali e nell’uomo, il consumo di glucosio da parte dell’insieme di fegato, muscolo e tessuto adiposo?",
+    modelAnswer:
+      "4 g/h. A riposo, questi tessuti utilizzano prevalentemente acidi grassi come fonte energetica, riservando il glucosio per i tessuti che ne hanno bisogno obbligato (come il cervello o i globuli rossi).",
+  },
+  {
+    id: "OA290",
+    question:
+      "Qual è, in condizioni normali e nell’uomo, la produzione epatica di glucosio?",
+    modelAnswer:
+      "10 g/h. Il fegato mantiene la glicemia attraverso la glicogenolisi (rottura del glicogeno) e la gluconeogenesi, immettendo glucosio in circolo per bilanciare esattamente il consumo periferico (cervello + altri tessuti).",
+  },
+  {
+    id: "OA291",
+    question:
+      "Quale elemento deve essere presente nell’acqua nel quantitativo ottimale di mg/litro per non dare disturbi da eccesso o da carenza?",
+    modelAnswer:
+      "Fluoro. Un apporto adeguato (circa 0,7-1 mg/L) previene la carie dentale rinforzando lo smalto, mentre un eccesso causa fluorosi (macchie sui denti e fragilità ossea).",
+  },
+  {
+    id: "OA292",
+    question: "Quale fra i seguenti grassi è più sensibile all’ossidazione?",
+    modelAnswer:
+      "Olio di pesce (ricco di polinsaturi). La presenza di numerosi doppi legami negli acidi grassi Omega-3 rende la molecola chimicamente instabile e facilmente attaccabile dall'ossigeno, causando irrancidimento rapido.",
+  },
+  {
+    id: "OA293",
+    question: "Qual è il potere calorico medio di 1 g di lipidi?",
+    modelAnswer:
+      "9,3 kcal/g. Grazie al basso contenuto di ossigeno e all'alto contenuto di idrogeno nella molecola, i lipidi sono il macronutriente a più alta densità energetica, fornendo più del doppio delle calorie di proteine e glucidi.",
+  },
+  {
+    id: "OA294",
+    question: "Qual è il sistema ossidativo più importante nei confronti dell’etanolo?",
+    modelAnswer:
+      "Alcool deidrogenasi (ADH), NAD-dipendente. È il sistema enzimatico citosolico principale del fegato che ossida l'etanolo ad acetaldeide, consumando il cofattore NAD+ e alterando il potenziale redox cellulare.",
+  },
+  {
+    id: "OA295",
+    question:
+      "Quale informazione si ottiene con il questionario di frequenza dei consumi alimentari?",
+    modelAnswer:
+      "La dieta abituale. È uno strumento di indagine nutrizionale volto a stimare l'assunzione media di alimenti su un lungo periodo (es. mesi o un anno), utile per studi epidemiologici ma meno preciso per il calcolo calorico puntuale.",
+  },
+  {
+    id: "OA296",
+    question: "Qual è la frode più frequente nel pane?",
+    modelAnswer:
+      "Lasciare nel pane un eccesso di acqua. Poiché il pane è venduto a peso, una cottura incompleta che trattiene umidità oltre il limite legale (solitamente 29-40% a seconda del formato) costituisce una frode commerciale a danno del consumatore.",
+  },
+  {
+    id: "OA297",
+    question: "Quale lipoproteina è aumentata nella ipertrigliceridemia severa?",
+    modelAnswer:
+      "Chilomicroni e VLDL. Essendo queste le due lipoproteine deputate al trasporto dei trigliceridi (esogeni i primi, endogeni le seconde), un loro aumento massiccio è il marker biochimico diretto di ipertrigliceridemia.",
+  },
+  {
+    id: "OA298",
+    question:
+      "Quale o quali di queste vitamine non sono incluse nel gruppo delle vitamine liposolubili?",
+    modelAnswer:
+      "Vitamina C. L'acido ascorbico è idrosolubile, viene assorbito in soluzione acquosa ed escreto con le urine, a differenza delle liposolubili (A, D, E, K) che richiedono grassi per l'assorbimento.",
+  },
+  {
+    id: "OA299",
+    question:
+      "Quale obiettivo prioritario ci si deve porre nel trattamento dietetico dell’obesità?",
+    modelAnswer:
+      "Riduzione del 10% del peso rispetto all’iniziale. È dimostrato clinicamente che un calo ponderale del 10% è sufficiente a ridurre drasticamente i rischi cardiovascolari e metabolici, rendendolo un obiettivo terapeutico realistico e sostenibile.",
+  },
+  {
+    id: "OA300",
+    question: "Quale tra questi alimenti è più ricco di colesterolo?",
+    modelAnswer:
+      "Uovo. Il tuorlo d'uovo contiene circa 200 mg di colesterolo per unità, una quantità elevata rispetto ad altri cibi, anche se il suo impatto sulla colesterolemia ematica è spesso modulato dalla presenza di lecitine.",
+  },
+  {
+    id: "OA301",
+    question: "Quale tra questi cibi è più ricco di grassi saturi?",
+    modelAnswer:
+      "Formaggio. Essendo un derivato del latte intero concentrato, il formaggio mantiene e concentra la frazione lipidica animale, costituita prevalentemente da acidi grassi saturi (come palmitico e stearico).",
+  },
+  {
+    id: "OA302",
+    question:
+      "Quale tra i seguenti tipi di iperlipoproteinemia (secondo Fredrickson) trae maggiore giovamento dalla riduzione del consumo di bevande alcoliche?",
+    modelAnswer:
+      "Tipo IV (Ipertrigliceridemia endogena). Questa dislipidemia è caratterizzata da un aumento delle VLDL; poiché l'alcool stimola la sintesi epatica di trigliceridi e VLDL, la sua eliminazione è la prima strategia terapeutica.",
+  },
+  {
+    id: "OA303",
+    question:
+      "Quale tra le seguenti vitamine è indicata nella terapia dell’insufficienza epatica grave?",
+    modelAnswer:
+      "Vitamina K. In caso di grave danno epatico, la sintesi dei fattori della coagulazione vitamina K-dipendenti è compromessa; la somministrazione della vitamina può aiutare a correggere la diatesi emorragica.",
+  },
+  {
+    id: "OA304",
+    question:
+      "Quale tra le seguenti sostanze glicidiche (monosi) sottoindicate, viene trasportata attivamente attraverso la mucosa intestinale?",
+    modelAnswer:
+      "D-glucosio. Viene assorbito dagli enterociti contro gradiente di concentrazione grazie al trasportatore SGLT1, che utilizza l'energia del gradiente del sodio (trasporto attivo secondario).",
+  },
+  {
+    id: "OA305",
+    question: "Quale tra questi cibi è più ricco in aminoacidi essenziali?",
+    modelAnswer:
+      "Uova. Le proteine dell'uovo (in particolare l'albumina) hanno un valore biologico pari a 100, contenendo tutti gli aminoacidi essenziali nelle proporzioni ideali per la sintesi proteica umana.",
+  },
+  {
+    id: "OA306",
+    question: "Quale tra questo gruppo di alimenti è più ricco di calcio?",
+    modelAnswer:
+      "Latte. È la fonte primaria di calcio biodisponibile nella dieta occidentale; il calcio nel latte è presente in forma colloidale facilmente assorbibile, essenziale per la mineralizzazione ossea.",
+  },
+  {
+    id: "OA307",
+    question: "Quale trasporto intestinale di nutrienti richiede dispendio di energia?",
+    modelAnswer:
+      "Il trasporto attivo. A differenza della diffusione passiva, questo meccanismo permette l'assorbimento di nutrienti (come glucosio e aminoacidi) anche contro gradiente di concentrazione, consumando ATP.",
+  },
+  {
+    id: "OA308",
+    question: "Quale vitamina è particolarmente abbondante nella frutta secca?",
+    modelAnswer:
+      "Tiamina (Vitamina B1). Noci, nocciole e legumi secchi sono ottime fonti vegetali di tiamina, essenziale per il metabolismo dei carboidrati e la funzione nervosa.",
+  },
+  {
+    id: "OA309",
+    question: "Quale, tra i seguenti aminoacidi, è chetogenico?",
+    modelAnswer:
+      "Leucina. È uno dei due aminoacidi esclusivamente chetogenici (l'altro è la lisina); il suo catabolismo porta alla formazione di acetoacetato e acetil-CoA, precursori dei corpi chetonici e non del glucosio.",
+  },
+  {
+    id: "OA310",
+    question:
+      "Quale/quali delle seguenti sostanze è/sono contenuta/e nel succo intestinale?",
+    modelAnswer:
+      "Un enzima che attiva il tripsinogeno (enterochinasi). L'enterochinasi è fondamentale per innescare la cascata digestiva: trasforma il tripsinogeno inattivo pancreatico in tripsina attiva, che a sua volta attiva gli altri enzimi proteolitici.",
+  },
+  {
+    id: "OA311",
+    question: "Quali alimenti sono buone fonti di Manganese?",
+    modelAnswer:
+      "Frutta secca. Noci, semi e cereali integrali accumulano manganese dal terreno, fornendo questo oligoelemento necessario come cofattore per enzimi antiossidanti e metabolici.",
+  },
+  {
+    id: "OA312",
+    question: "Quali cellule risentono più precocemente di una ipoglicemia?",
+    modelAnswer:
+      "Cellule nervose. I neuroni non hanno riserve significative di glicogeno e dipendono dal flusso continuo di glucosio dal sangue; per questo, i primi sintomi dell'ipoglicemia sono neurologici (confusione, vertigini).",
+  },
+  {
+    id: "OA313",
+    question:
+      "Quali dei seguenti indicatori predice meglio il rischio di complicanze da sovrappeso?",
+    modelAnswer:
+      "Rapporto vita-fianchi (WHR - Waist to Hip Ratio). Questo indice valuta la distribuzione del grasso corporeo: l'accumulo viscerale (androide/addominale) è metabolicamente più attivo e pericoloso rispetto a quello sottocutaneo periferico.",
+  },
+  {
+    id: "OA314",
+    question:
+      "Quali delle seguenti corrisponde alla formula di Friedewald per il calcolo della colesterolemia LDL (LDL-C)?",
+    modelAnswer:
+      "LDL-C = Colesterolemia totale – HDL – (Trigliceridi/5). È la formula standard utilizzata nei laboratori per stimare le LDL, assumendo che il rapporto tra trigliceridi e colesterolo nelle VLDL sia costante (pari a 5), valida se i trigliceridi sono <400 mg/dl.",
+  },
+  {
+    id: "OA315",
+    question: "Quali delle seguenti malattie si può trasmettere per via oro-fecale?",
+    modelAnswer:
+      "Epatite virale (tipicamente Epatite A ed E). I virus responsabili vengono eliminati con le feci e possono contaminare acqua o alimenti (come frutti di mare crudi), infettando chi li ingerisce.",
+  },
+  {
+    id: "OA316",
+    question: "Quali di questi fattori include la scelta di alimenti?",
+    modelAnswer:
+      "Tutti (fattori culturali, economici, psicologici). Le scelte alimentari non sono dettate solo dalla fame, ma da un complesso insieme di variabili socio-economiche, tradizioni culturali e disponibilità di mercato.",
+  },
+  {
+    id: "OA317",
+    question:
+      "Quali lipoproteine si formano dopo la digestione e l’assorbimento dei grassi della dieta?",
+    modelAnswer:
+      "I chilomicroni. Sono le lipoproteine più grandi e meno dense, assemblate nell'intestino tenue per trasportare i lipidi dietetici (esogeni) attraverso il sistema linfatico fino al circolo sanguigno.",
+  },
+  {
+    id: "OA318",
+    question:
+      "Quali metodi di valutazione dello stato di nutrizione consentono una diagnosi più precoce?",
+    modelAnswer:
+      "Biochimici. Le alterazioni dei parametri ematici (es. livelli di vitamine, proteine plasmatiche) compaiono molto prima dei segni clinici visibili o delle variazioni antropometriche significative.",
+  },
+  {
+    id: "OA319",
+    question:
+      "Quali nutrienti subiscono l’interferenza metabolica da parte dell’alcool ingerito in eccesso?",
+    modelAnswer:
+      "Tutti i nutrienti e le vitamine. L'alcool danneggia la mucosa intestinale causando malassorbimento generale e interferisce con il metabolismo epatico di vitamine (es. folati, B1) e minerali.",
+  },
+  {
+    id: "OA320",
+    question: "Quali sono i meccanismi di emergenza nella termoregolazione umana?",
+    modelAnswer:
+      "Sudorazione e brivido. La sudorazione disperde calore per evaporazione (contro l'ipertermia), mentre il brivido è una contrazione muscolare involontaria che genera calore metabolico (contro l'ipotermia).",
+  },
+  {
+    id: "OA321",
+    question:
+      "Quali sono le alterazioni più frequenti del profilo lipidico nel paziente diabetico in buon compenso glicemico?",
+    modelAnswer:
+      "Aumento della trigliceridemia, riduzione HDL, presenza di LDL piccole e dense. Anche se compensata, l'insulino-resistenza favorisce il rilascio di acidi grassi liberi e altera la lipasi epatica, creando un profilo lipidico aterogenico tipico (dislipidemia diabetica).",
+  },
+  {
+    id: "OA322",
+    question:
+      "Quali sono le caratteristiche della Dieta Mediterranea che non hanno subito modificazioni nel tempo?",
+    modelAnswer:
+      "La frugalità e la prevalenza dei vegetali. Nonostante le evoluzioni moderne, il nucleo salutare del modello mediterraneo resta il consumo predominante di alimenti di origine vegetale e la moderazione calorica complessiva.",
+  },
+  {
+    id: "OA323",
+    question: "Quali vitamine vengono trasportate per transcitosi?",
+    modelAnswer:
+      "La vitamina B12. Il complesso B12-Fattore Intrinseco viene internalizzato dagli enterociti nell'ileo per endocitosi e poi trasportato attraverso la cellula (transcitosi) per essere rilasciato nel sangue.",
+  },
+  {
+    id: "OA324",
+    question: "Quali tra i sottoindicati alimenti contengono alte quantità di ossalati?",
+    modelAnswer:
+      "Cioccolato. Il cacao è ricco di acido ossalico, un antinutriente che può legare il calcio rendendolo indisponibile e favorendo la formazione di calcoli renali in soggetti predisposti.",
+  },
+  {
+    id: "OA325",
+    question: "Quali tra i sottoindicati alimenti contengono basse quantità di ossalati?",
+    modelAnswer:
+      "Mele. Rispetto a spinaci, bietole o cacao, la mela ha un contenuto trascurabile di ossalati, rendendola sicura anche per chi soffre di calcolosi ossalica.",
+  },
+  {
+    id: "OA326",
+    question:
+      "Quali tra i seguenti sottoindicati sono enzimi-chiave della gluconeogenesi?",
+    modelAnswer:
+      "Tutti gli enzimi indicati (Piruvato carbossilasi, PEP-carbossichinasi, fruttosio-1,6-bisfosfatasi, glucosio-6-fosfatasi). Sono gli enzimi specifici che permettono di aggirare le tappe irreversibili della glicolisi, consentendo al fegato di sintetizzare glucosio da precursori non glucidici.",
+  },
+  {
+    id: "OA327",
+    question: "Quante e quali provitamine si conoscono?",
+    modelAnswer:
+      "Due: Provitamina A e Provitamina D. Sono precursori inattivi che l'organismo trasforma in vitamine attive: i caroteni (provitamina A) e il 7-deidrocolesterolo/ergosterolo (provitamina D, attivata dai raggi UV).",
+  },
+  {
+    id: "OA328",
+    question: "Quante kcal sono fornite da 100 g di latte vaccino intero?",
+    modelAnswer:
+      "60-70 kcal. Il valore energetico deriva principalmente dal contenuto di grassi (circa 3,5%) e zuccheri; il latte parzialmente scremato o scremato ha un apporto calorico inferiore per la rimozione dei lipidi.",
+  },
+  {
+    id: "OA329",
+    question: "Rispetto all’individuo adulto, il metabolismo basale di un bambino è:",
+    modelAnswer:
+      "Maggiore in kcal/mq/h. I bambini hanno un metabolismo più attivo per unità di superficie corporea a causa delle elevate richieste energetiche necessarie per i processi di crescita e biosintesi dei tessuti.",
+  },
+  {
+    id: "OA330",
+    question: "Si parla di alcalosi metabolica quando:",
+    modelAnswer:
+      "La riserva alcalina è aumentata. Si verifica un accumulo di bicarbonati nel sangue (o una perdita eccessiva di acidi), che sposta il pH ematico verso valori basici (>7.45).",
+  },
+  {
+    id: "OA331",
+    question:
+      "Solo una delle seguenti condizioni NON è associata alla carenza di vitamina A. Indicare quale:",
+    modelAnswer:
+      "Livelli incrementali di vitamina D. Non c'è correlazione diretta inversa; la carenza di vitamina A causa cecità notturna e xeroftalmia, ma non provoca di per sé un aumento della vitamina D.",
+  },
+  {
+    id: "OA332",
+    question: "Spesso l'obesità è rilevabile in soggetti affetti da:",
+    modelAnswer:
+      "Iperinsulinismo. L'eccesso di insulina (spesso dovuto a insulino-resistenza) promuove la lipogenesi (accumulo di grasso) e inibisce la lipolisi, creando un circolo vizioso che favorisce l'aumento di peso.",
+  },
+  {
+    id: "OA333",
+    question:
+      "Sulle basi delle attuali indicazioni degli esperti europei lo standard indicato per un nutriente corrisponde:",
+    modelAnswer:
+      "Al bisogno medio + 2DS (deviazioni standard). Questo calcolo statistico assicura che il livello raccomandato (RDA/PRI) copra i fabbisogni del 97,5% della popolazione sana, escludendo solo chi ha bisogni eccezionalmente alti.",
+  },
+  {
+    id: "OA334",
+    question: "Tra i costituenti della frutta fresca qual è il più abbondante?",
+    modelAnswer:
+      "Acqua. La frutta fresca è composta per l'80-90% da acqua; la risposta \"frutta secca\" nel testo originale era fuorviante, poiché l'essiccazione rimuove proprio l'acqua concentrando gli altri nutrienti.",
+  },
+  {
+    id: "OA335",
+    question:
+      "Tra i seguenti amminoacidi, indicare quale è l’amminoacido essenziale per l’uomo presente in minor quantità nelle proteine del frumento:",
+    modelAnswer:
+      "Lisina. Nei cereali, la lisina è l'amminoacido limitante, ovvero quello presente in quantità insufficiente rispetto ai fabbisogni, riducendo il valore biologico complessivo della proteina del grano.",
+  },
+  {
+    id: "OA336",
+    question:
+      "Tutte le seguenti malattie si associano ad un deficit di vitamina D, ad eccezione di:",
+    modelAnswer:
+      "Obesità. Sebbene i livelli di Vitamina D siano bassi negli obesi (per sequestro nel grasso), l'obesità non è causata dal deficit vitaminico, a differenza di rachitismo o osteomalacia che sono patologie carenziali dirette.",
+  },
+  {
+    id: "OA337",
+    question:
+      "Tutti gli alcaloidi della segale cornuta generano per idrolisi una stessa sostanza:",
+    modelAnswer:
+      "Acido lisergico. L'ergot (Claviceps purpurea), fungo parassita della segale, produce alcaloidi tossici che condividono il nucleo dell'acido lisergico, responsabile di effetti allucinogeni e vasocostrittori (ergotismo).",
+  },
+  {
+    id: "OA338",
+    question:
+      "Un addetto con taglio al dito può causare un rischio di malattia di origine alimentare, specie con questi microrganismi:",
+    modelAnswer:
+      "Staphylococcus aureus. Questo batterio colonizza comunemente la pelle e le mucose umane; ferite infette possono trasferire il germe al cibo, dove produce enterotossine se non conservato correttamente.",
+  },
+  {
+    id: "OA339",
+    question:
+      "Un avvelenamento collettivo risultante da ingestione di paste con crema è con maggiore probabilità dovuto a:",
+    modelAnswer:
+      "Enterotossina stafilococcica. Le creme pasticcere sono substrati ideali per lo Stafilococco; se contaminate e tenute a temperatura ambiente, il batterio rilascia una tossina termostabile che causa vomito e diarrea in poche ore.",
+  },
+  {
+    id: "OA340",
+    question: "Un grammo di alcool fornisce:",
+    modelAnswer:
+      "7 kcal/g. L'etanolo è una molecola energetica (dette \"calorie vuote\" perché prive di nutrienti associati) con un valore calorico intermedio tra carboidrati (4 kcal) e grassi (9 kcal).",
+  },
+  {
+    id: "OA341",
+    question:
+      "Un IMC (Indice di Massa Corporea) compreso tra 17,00-18,49 corrisponde a quale condizione?",
+    modelAnswer:
+      "Sottopeso lieve. Secondo le classificazioni dell'OMS, un BMI (o IMC) inferiore a 18,5 indica malnutrizione o sottopeso, con diversi gradi di gravità man mano che l'indice scende.",
+  },
+  {
+    id: "OA342",
+    question: "Una kcal a quanti kJ corrisponde?",
+    modelAnswer:
+      "4,184 kJ. Il Joule è l'unità di misura dell'energia nel Sistema Internazionale; il fattore di conversione standard utilizzato in nutrizione è 1 kcal = 4,184 kJ.",
+  },
+  {
+    id: "OA343",
+    question: "Una diagnosi certa e specifica di carenza vitaminica si deve basare:",
+    modelAnswer:
+      "Sulla valutazione dell’insieme delle informazioni (cliniche, dietetiche, biochimiche). Poiché i sintomi carenziali sono spesso aspecifici, solo incrociando l'anamnesi alimentare con i dosaggi ematici e i segni clinici si ottiene una diagnosi affidabile.",
+  },
+  {
+    id: "OA344",
+    question:
+      "Una dieta povera di grassi saturi e colesterolo e relativamente ricca in grassi polinsaturi:",
+    modelAnswer:
+      "È utile in tutte le situazioni di dislipidemia e prevenzione cardiovascolare. Questo profilo dietetico riduce le LDL e migliora la fluidità delle membrane e la salute endoteliale, contrastando l'aterosclerosi.",
+  },
+  {
+    id: "OA345",
+    question: "Una persona con problemi di fegato può mangiare salumi ed insaccati?",
+    modelAnswer:
+      "Sì, ma con moderazione. A causa dell'elevato contenuto di sale, grassi saturi e additivi, il consumo va limitato per non sovraccaricare la funzione epatica e digestiva, ma non è necessariamente proibito in assoluto se occasionale.",
+  },
+  {
+    id: "OA346",
+    question:
+      "Uno dei seguenti aminoacidi è praticamente esclusivo del collageno, onde la sua eliminazione urinaria è espressione del catabolismo del collageno:",
+    modelAnswer:
+      "Idrossiprolina. Questo aminoacido modificato stabilizza la tripla elica del collagene; poiché non viene riutilizzato per la sintesi di nuove proteine, la sua presenza nelle urine indica degradazione del tessuto connettivo o osseo.",
+  },
+  {
+    id: "OA347",
+    question:
+      "Un’ora dopo l’assunzione di un pasto bilanciato, l’aumento dei trigliceridi plasmatici è espressione di:",
+    modelAnswer:
+      "Aumento dei chilomicroni. I lipidi appena ingeriti entrano in circolo sotto forma di chilomicroni, causando una fisiologica iperlipemia post-prandiale che rende il siero torbido.",
+  },
+  {
+    id: "OA348",
+    question: "Vitello, pollo e pesce hanno lo stesso valore nutrizionale?",
+    modelAnswer:
+      "Si equivalgono perché contengono tutti proteine di alto valore biologico. Sebbene varino per contenuto di grassi e micronutrienti, dal punto di vista plastico forniscono tutti gli aminoacidi essenziali necessari alla sintesi proteica umana.",
+  }
+  
+];
+
+    /******************************************************************
+     * 2) APP LOGIC
+     ******************************************************************/
+    const ui = {
+      screens: {
+        home: document.getElementById('screen-home'),
+        options: document.getElementById('screen-options'),
+        session: document.getElementById('screen-session'),
+        results: document.getElementById('screen-results'),
+        oeDone: document.getElementById('screen-oe-done'),
+      },
+      homeBtn: document.getElementById('btn-home-global'),
+
+      // options
+      optionsBadge: document.getElementById('options-badge'),
+      optionsTitle: document.getElementById('options-title'),
+      optionsSubtitle: document.getElementById('options-subtitle'),
+
+      // session
+      progressBar: document.getElementById('progress-bar'),
+      counter: document.getElementById('counter'),
+      modeBadge: document.getElementById('mode-badge'),
+      prompt: document.getElementById('prompt'),
+
+      mcOptions: document.getElementById('mc-options'),
+      oeArea: document.getElementById('oe-area'),
+      oeInput: document.getElementById('oe-input'),
+
+      feedbackBox: document.getElementById('feedback-box'),
+      feedbackIcon: document.getElementById('feedback-icon'),
+      feedbackTitle: document.getElementById('feedback-title'),
+      feedbackText: document.getElementById('feedback-text'),
+
+      explanationBox: document.getElementById('explanation-box'),
+      explanationText: document.getElementById('explanation-text'),
+
+      modelAnswerBox: document.getElementById('model-answer-box'),
+      modelAnswerText: document.getElementById('model-answer-text'),
+
+      btnCheck: document.getElementById('btn-check'),
+	  btnAction: document.getElementById('btn-action'),
+      btnActionText: document.getElementById('btn-action-text'),
+	  
+	  
+
+      // results
+      finalScore: document.getElementById('final-score'),
+      totalQuestions: document.getElementById('total-questions'),
+      resCorrect: document.getElementById('res-correct'),
+      resWrong: document.getElementById('res-wrong'),
+      resSkipped: document.getElementById('res-skipped'),
+      smartReview: document.getElementById('smart-review'),
+      smartReviewList: document.getElementById('smart-review-list'),
+
+      // oe done
+      oeDoneText: document.getElementById('oe-done-text')
+    };
+
+    function showScreen(name) {
+      Object.values(ui.screens).forEach(s => s.classList.add('hidden'));
+      ui.screens[name].classList.remove('hidden');
+      ui.screens[name].classList.add('fade-in');
+
+      // home icon visibility
+      ui.homeBtn.classList.toggle('hidden', name === 'home');
+    }
+
+    function shuffle(arr) {
+	  const a = [...arr];
+	  for (let i = a.length - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[a[i], a[j]] = [a[j], a[i]];
+	  }
+	  return a;
+	}
+
+    const app = {
+      mode: null,          // 'mc' | 'oe'
+      order: 'sequential', // 'sequential' | 'random'
+      deck: [],
+      idx: 0,
+
+      // MC-only stats
+      stats: null,
+      // session flags
+      answered: false,     // MC: answered or skipped; OE: revealed
+      revealed: false,
+
+      selectMode(mode) {
+        this.mode = mode;
+
+        if (mode === 'mc') {
+          ui.optionsBadge.className = "bg-brand-100 text-brand-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wide";
+          ui.optionsTitle.textContent = "Ordine domande (Quiz a crocette)";
+          ui.optionsSubtitle.textContent = "Sequenziale o casuale?";
+        } else {
+          ui.optionsBadge.className = "bg-soil-100 text-soil-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wide";
+          ui.optionsTitle.textContent = "Ordine domande (Domande aperte)";
+          ui.optionsSubtitle.textContent = "Sequenziale o casuale?";
+        }
+
+        showScreen('options');
+      },
+
+      startSession(order) {
+		  this.order = order;
+
+		  if (this.mode === 'mc') {
+			const mcBank = (typeof QUESTION_BANK_MC !== "undefined") ? QUESTION_BANK_MC : [];
+			this.deck = (order === "random") ? shuffle(mcBank) : [...mcBank];
+
+			this.stats = { correct: 0, wrong: 0, skipped: 0, wrongItems: [], log: [] };
+			ui.modeBadge.textContent = "Quiz a crocette";
+			ui.modeBadge.className = "bg-brand-100 text-brand-800 text-xs px-2 py-1 rounded-lg font-extrabold";
+			ui.progressBar.className = "bg-brand-600 h-2 rounded-full transition-all duration-300";
+		  } else {
+			const oeBank = (typeof QUESTION_BANK_OE !== "undefined") ? QUESTION_BANK_OE : [];
+			this.deck = (order === "random") ? shuffle(oeBank) : [...oeBank];
+
+			// Creiamo un oggetto stats anche per OE per contare le risposte date
+			this.oeStats = { answered: 0 };
+			
+			this.stats = null;
+			ui.modeBadge.textContent = "Domande aperte";
+			ui.modeBadge.className = "bg-soil-100 text-soil-800 text-xs px-2 py-1 rounded-lg font-extrabold";
+			ui.progressBar.className = "bg-soil-500 h-2 rounded-full transition-all duration-300";
+		  }
+
+		  this.idx = 0;
+		  this.answered = false;
+		  this.revealed = false;
+
+		  showScreen('session');
+		  this.render();
+		},
+
+      restartSameMode() {
+        // riparte con stessa modalità e stesso ordine
+        if (!this.mode) { this.goHome(); return; }
+        this.startSession(this.order);
+      },
+
+      goHome() {
+        this.mode = null;
+        this.deck = [];
+        this.idx = 0;
+        this.stats = null;
+        this.answered = false;
+        this.revealed = false;
+        showScreen('home');
+      },
+
+      endSession() {
+        if (this.mode === 'mc') {
+          this.finishMC();
+        } else {
+          // --- LOGICA DI SALVATAGGIO PER L'ULTIMA DOMANDA ---
+          
+          // 1. Prendiamo il testo che c'è ADESSO nella casella
+          // (Usiamo ui.oeInput che è il riferimento alla textarea)
+          if (ui.oeInput) {
+             const currentText = ui.oeInput.value.trim();
+             
+             // 2. Se c'è del testo, significa che stavi rispondendo a QUESTA domanda
+             // Quindi incrementiamo il contatore prima di chiudere.
+             if (currentText.length > 0) {
+               this.oeStats.answered++;
+             }
+          }
+          
+          // 3. Ora calcoliamo i risultati finali parziali
+          this.finishOE();
+        }
+      },
+
+      render() {
+        // empty dataset guard
+        if (!this.deck || this.deck.length === 0) {
+          ui.counter.textContent = "Nessuna domanda caricata";
+          ui.prompt.textContent = "Incolla le tue domande in QUESTION_BANK_MC o QUESTION_BANK_OE e ricarica la pagina.";
+          ui.progressBar.style.width = "0%";
+
+          ui.mcOptions.classList.add('hidden');
+          ui.oeArea.classList.add('hidden');
+
+          ui.feedbackBox.classList.add('hidden');
+          ui.explanationBox.classList.add('hidden');
+          ui.modelAnswerBox.classList.add('hidden');
+
+          ui.btnActionText.textContent = "Home";
+          ui.btnAction.onclick = () => this.goHome();
+          return;
+        }
+
+        // reset UI blocks per question
+        ui.feedbackBox.classList.add('hidden');
+        ui.explanationBox.classList.add('hidden');
+        ui.modelAnswerBox.classList.add('hidden');
+
+        this.answered = false;
+        this.revealed = false;
+
+        const total = this.deck.length;
+        const n = this.idx + 1;
+
+        ui.counter.textContent = `Domanda ${n}/${total}`;
+        ui.progressBar.style.width = `${Math.round((n - 1) / total * 100)}%`;
+
+        const item = this.deck[this.idx];
+
+        // prompt + optional tag
+        const tag = item.tag ? ` • ${item.tag}` : "";
+        ui.modeBadge.textContent = (this.mode === 'mc') ? `Quiz a crocette${tag}` : `Domande aperte${tag}`;
+
+        if (this.mode === 'mc') {
+          ui.prompt.textContent = item.question || "—";
+          ui.mcOptions.classList.remove('hidden');
+          ui.oeArea.classList.add('hidden');
+
+          ui.btnCheck.classList.add('hidden'); 
+          ui.btnActionText.textContent = "Salta";
+
+          // render options
+          ui.mcOptions.innerHTML = "";
+          (item.options || []).forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = "option-btn w-full text-left px-4 py-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-brand-50 hover:border-brand-300 transition-all font-semibold";
+            btn.innerHTML = `<div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 font-extrabold">${String.fromCharCode(65+i)}</div>
+              <div class="flex-1 min-w-0">${opt}</div>
+            </div>`;
+            btn.onclick = () => this.answerMC(i, btn);
+            ui.mcOptions.appendChild(btn);
+          });
+
+        } else {
+          ui.prompt.textContent = item.prompt || item.question || "—";
+          ui.mcOptions.classList.add('hidden');
+          ui.oeArea.classList.remove('hidden');
+          ui.oeInput.value = "";
+			
+          ui.btnCheck.classList.remove('hidden');
+		  ui.btnActionText.textContent = "Salta";
+          
+        }
+      },
+
+      primaryAction() {
+        // MC: se non ancora risposto → Salta, altrimenti → Prossima
+        // OE: se non rivelato → Mostra risposta, altrimenti → Prossima
+        if (this.mode === 'mc') {
+          if (!this.answered) this.skipMC();
+          else this.next();
+        } else { 
+			// 1. Controllo se l'utente ha scritto qualcosa (togliendo gli spazi vuoti)
+          const userText = ui.oeInput.value.trim();
+          
+          // 2. Se il testo non è vuoto, incrementiamo il contatore
+          if (userText.length > 0) {
+            this.oeStats.answered++;
+          }
+
+          // 3. Andiamo alla prossima (senza mostrare la risposta se non richiesta)
+          this.next();
+        }
+      },
+	  
+	  // NUOVA FUNZIONE: chiamata dal pulsante "Verifica"
+      verifyOE() {
+        if (this.revealed) return; // Già mostrato
+
+        const item = this.deck[this.idx];
+
+        // Mostra il box risposta
+        ui.modelAnswerBox.classList.remove('hidden');
+        ui.modelAnswerText.textContent = item.modelAnswer || "Nessuna risposta inserita.";
+
+        this.revealed = true;
+
+        // Nascondi il pulsante Verifica (non serve più per questa domanda)
+        ui.btnCheck.classList.add('hidden');
+
+        // Cambia "Salta" in "Prossima"
+        ui.btnActionText.textContent = "Prossima";
+      },
+	  
+
+      // ---------------- MC FLOW ----------------
+      answerMC(selectedIndex, selectedBtn) {
+        if (this.answered) return;
+
+        const item = this.deck[this.idx];
+        const correctIndex = item.answerIndex;
+
+        // disable all
+        const buttons = [...ui.mcOptions.querySelectorAll('button')];
+        buttons.forEach(b => b.disabled = true);
+
+        const isCorrect = selectedIndex === correctIndex;
+
+        // style buttons
+        buttons.forEach((b, i) => {
+          b.classList.remove('bg-slate-50', 'hover:bg-brand-50', 'hover:border-brand-300');
+          b.classList.add('bg-white');
+
+          // correct highlight
+          if (i === correctIndex) {
+            b.classList.add('border-emerald-300');
+            b.classList.add('shadow-sm');
+          }
+
+          // selected wrong highlight
+          if (!isCorrect && i === selectedIndex) {
+            b.classList.add('border-rose-300');
+          }
+        });
+
+        // feedback
+        ui.feedbackBox.classList.remove('hidden');
+        ui.explanationBox.classList.remove('hidden');
+
+        if (isCorrect) {
+          this.stats.correct += 1;
+          ui.feedbackBox.className = "mt-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4";
+          ui.feedbackIcon.className = "w-9 h-9 rounded-xl flex items-center justify-center text-white bg-emerald-600";
+          ui.feedbackTitle.textContent = "Corretto";
+          ui.feedbackTitle.className = "font-extrabold text-sm mb-1 text-emerald-800";
+          ui.feedbackText.textContent = "Ottimo: continua così.";
+        } else {
+          this.stats.wrong += 1;
+          this.stats.wrongItems.push(item);
+          ui.feedbackBox.className = "mt-2 rounded-2xl border border-rose-200 bg-rose-50 p-4";
+          ui.feedbackIcon.className = "w-9 h-9 rounded-xl flex items-center justify-center text-white bg-rose-600";
+          ui.feedbackTitle.textContent = "Sbagliato";
+          ui.feedbackTitle.className = "font-extrabold text-sm mb-1 text-rose-800";
+          const correctLabel = (item.options && item.options[correctIndex]) ? item.options[correctIndex] : "(opzione corretta non trovata)";
+          ui.feedbackText.textContent = `Risposta corretta: ${correctLabel}`;
+        }
+
+        ui.explanationText.textContent = item.explanation || "Nessuna spiegazione inserita.";
+
+        this.answered = true;
+        ui.btnActionText.textContent = "Prossima";
+      },
+
+      skipMC() {
+		  if (this.answered) return;
+		  this.stats.skipped += 1;
+		  this.answered = true;
+
+		  // Mostra solo un messaggio "saltata" senza rivelare risposta o spiegazione
+		  ui.feedbackBox.classList.remove('hidden');
+		  ui.explanationBox.classList.add('hidden');
+
+		  ui.feedbackBox.className = "mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-4";
+		  ui.feedbackIcon.className = "w-9 h-9 rounded-xl flex items-center justify-center text-white bg-slate-600";
+		  ui.feedbackTitle.textContent = "Saltata";
+		  ui.feedbackTitle.className = "font-extrabold text-sm mb-1 text-slate-800";
+		  ui.feedbackText.textContent = "Domanda saltata. Premi «Prossima» per continuare.";
+
+		  // Pulisce l'eventuale spiegazione precedente (difesa extra)
+		  ui.explanationText.textContent = "";
+
+		  // Disabilita i pulsanti delle opzioni
+		  [...ui.mcOptions.querySelectorAll('button')].forEach(b => b.disabled = true);
+
+		  ui.btnActionText.textContent = "Prossima";
+		},
+
+      finishMC() {
+        const total = this.deck.length;
+        const score = this.stats.correct;
+
+        ui.finalScore.textContent = score;
+        ui.totalQuestions.textContent = total;
+        ui.resCorrect.textContent = this.stats.correct;
+        ui.resWrong.textContent = this.stats.wrong;
+        ui.resSkipped.textContent = this.stats.skipped;
+
+        // smart review list
+        ui.smartReviewList.innerHTML = "";
+        if (this.stats.wrongItems.length > 0) {
+          ui.smartReview.classList.remove('hidden');
+          this.stats.wrongItems.slice(0, 10).forEach((q, i) => {
+            const div = document.createElement('div');
+            div.className = "p-3 rounded-2xl bg-slate-50 border border-slate-200";
+            div.innerHTML = `<p class="text-sm font-extrabold text-slate-800">${i+1}. ${q.question || "(domanda)"}</p>
+                             <p class="text-xs text-slate-500 mt-1">${q.tag ? q.tag : "—"}</p>`;
+            ui.smartReviewList.appendChild(div);
+          });
+        } else {
+          ui.smartReview.classList.add('hidden');
+        }
+
+        ui.progressBar.style.width = "100%";
+        showScreen('results');
+      },
+
+      retakeWrong() {
+        if (!this.stats || !this.stats.wrongItems || this.stats.wrongItems.length === 0) return;
+        this.mode = 'mc';
+        this.deck = (this.order === 'random') ? shuffle(this.stats.wrongItems) : [...this.stats.wrongItems];
+        this.idx = 0;
+        this.stats = { correct: 0, wrong: 0, skipped: 0, wrongItems: [], log: [] };
+        showScreen('session');
+        this.render();
+      },
+
+      // ---------------- OE FLOW ----------------
+      revealOE() {
+        if (this.revealed) return;
+        const item = this.deck[this.idx];
+         
+        ui.modelAnswerBox.classList.remove('hidden');
+        ui.modelAnswerText.textContent = item.modelAnswer || "Nessuna risposta inserita.";
+
+        this.revealed = true;
+        ui.btnActionText.textContent = "Prossima";
+      },
+
+      finishOE() {
+        ui.progressBar.style.width = "100%";
+        
+        // Numero di domande a cui hai effettivamente risposto (scritto qualcosa)
+        const realAnswered = this.oeStats.answered;
+        
+        // Numero totale di domande viste (fino al punto in cui hai premuto Termina)
+        const totalVisited = this.idx + 1;
+
+        ui.oeDoneText.textContent = `Sessione terminata. Hai risposto effettivamente a ${realAnswered} domande su ${totalVisited} visualizzate.`;
+        
+        showScreen('oeDone');
+      },
+
+      // ---------------- NAV ----------------
+      next() {
+        const total = this.deck.length;
+        const isLast = this.idx >= total - 1;
+
+        if (isLast) {
+          if (this.mode === 'mc') this.finishMC();
+          else this.finishOE();
+          return;
+        }
+
+        this.idx += 1;
+        this.render();
+      }
+    };
+
+    // Expose app for buttons
+    window.app = app;
+
+    // Init
+    showScreen('home');
+  </script>
+</body>
+</html>
